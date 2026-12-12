@@ -6,9 +6,9 @@
   <meta name="description" content="Bedroom design renders, individual attempts, room studies and reference sources organized by round.">
   <meta name="robots" content="noindex,nofollow">
   <title>Bedroom Design Archive</title>
-  <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="gallery.css?v=page-navigation">
   <script src="archive-data.js" defer></script>
-  <script src="gallery.js" defer></script>
+  <script src="gallery.js?v=page-navigation" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -30,14 +30,22 @@
       </div>
     </section>
     <div class="results-heading">
-      <h2 id="heading">Design gallery</h2><p id="count" aria-live="polite"></p>
+      <h2 id="heading" tabindex="-1">Design gallery</h2><p id="count" aria-live="polite"></p>
     </div>
+    <nav class="paging" aria-label="Gallery pages above results" hidden></nav>
     <section id="results" class="grid" aria-labelledby="heading"></section>
-    <nav id="page-nav" class="paging" aria-label="Gallery pages" hidden>
-      <button id="previous" type="button">Previous</button>
-      <span id="page" aria-live="polite"></span>
-      <button id="next" type="button">Next</button>
-    </nav>
+    <nav class="paging" aria-label="Gallery pages below results" hidden></nav>
+    <template id="page-controls">
+      <div class="page-links">
+        <button data-previous type="button">Previous</button>
+        <span data-page-numbers class="page-numbers"></span>
+        <button data-next type="button">Next</button>
+      </div>
+      <form class="page-jump">
+        <label>Jump to page <input type="number" min="1" step="1" inputmode="numeric" required></label>
+        <button type="submit">Go</button>
+      </form>
+    </template>
     <details id="zip-index">
       <summary>Files indexed from the original ZIP archives</summary>
       <div id="archives"></div>

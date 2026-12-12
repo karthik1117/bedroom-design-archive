@@ -45,7 +45,8 @@ const saved = new URLSearchParams(location.hash.slice(1));
 const state = Object.fromEntries(filters.map((key) => [key, saved.get(key) || ""]));
 if (!saved.has("section")) state.section = "Generated designs";
 search.value = saved.get("q") || "";
-let page = Math.max(1, Number(saved.get("page")) || 1);
+const requestedPage = Number(saved.get("page"));
+let page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 const records = archive?.records || [];
 const searchable = records.map((r) => [r.title, r.theme, r.job, r.section, r.round, r.group, r.status, r.wave, r.revision, r.credit, r.source, r.detail, r.note]
   .filter(Boolean).join(" ").toLowerCase());
@@ -146,6 +147,59 @@ function makeCard(r) {
   return card;
 }
 
+function goToPage(number) {
+  page = number;
+  update();
+  const heading = get("heading");
+  heading.focus({preventScroll: true});
+  heading.scrollIntoView();
+}
+
+const pagers = [...document.querySelectorAll(".paging")].map((nav) => {
+  nav.append(get("page-controls").content.cloneNode(true));
+  const previous = nav.querySelector("[data-previous]");
+  const next = nav.querySelector("[data-next]");
+  const numbers = nav.querySelector("[data-page-numbers]");
+  const input = nav.querySelector("input");
+  previous.addEventListener("click", () => goToPage(page - 1));
+  next.addEventListener("click", () => goToPage(page + 1));
+  nav.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    goToPage(input.valueAsNumber);
+  });
+  return {nav, previous, next, numbers, input};
+});
+
+function updatePagination(pages) {
+  const shown = [...new Set([1, page - 2, page - 1, page, page + 1, page + 2, pages])]
+    .filter((number) => number >= 1 && number <= pages)
+    .sort((a, b) => a - b);
+  for (const {nav, previous, next, numbers, input} of pagers) {
+    nav.hidden = pages < 2;
+    previous.disabled = page === 1;
+    next.disabled = page === pages;
+    input.max = pages;
+    input.value = page;
+    numbers.replaceChildren();
+    for (const [index, number] of shown.entries()) {
+      if (index && number > shown[index - 1] + 1) {
+        const gap = node("span", "…");
+        gap.setAttribute("aria-hidden", "true");
+        numbers.append(gap);
+      }
+      const button = node("button", String(number));
+      button.type = "button";
+      button.setAttribute("aria-label", "Page " + number);
+      if (number === page) {
+        button.setAttribute("aria-current", "page");
+        button.disabled = true;
+      }
+      button.addEventListener("click", () => goToPage(number));
+      numbers.append(button);
+    }
+  }
+}
+
 function update() {
   options();
   const tokens = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -160,15 +214,13 @@ function update() {
       (a.attempt || 0) - (b.attempt || 0);
   });
   const pages = Math.max(1, Math.ceil(matches.length / size));
-  page = Math.min(page, pages);
+  page = Math.max(1, Math.min(page, pages));
   gallery.replaceChildren(...matches.slice((page - 1) * size, page * size).map(makeCard));
   if (!matches.length) gallery.append(node("p", "No files match these filters."));
   get("heading").textContent = state.section || "All collections";
-  get("count").textContent = matches.length.toLocaleString() + " matches";
-  get("page-nav").hidden = pages < 2;
-  get("page").textContent = "Page " + page + " of " + pages;
-  get("previous").disabled = page <= 1;
-  get("next").disabled = page >= pages;
+  get("count").textContent = matches.length.toLocaleString() + " matches" +
+    (pages > 1 ? " · Page " + page + " of " + pages : "");
+  updatePagination(pages);
   const hash = new URLSearchParams({...state, q: search.value, page: String(page)});
   history.replaceState(null, "", "#" + hash);
 }
@@ -194,8 +246,6 @@ for (const [i, key] of filters.entries()) {
   });
 }
 search.addEventListener("input", () => { page = 1; update(); });
-get("previous").addEventListener("click", () => { page -= 1; update(); get("heading").scrollIntoView(); });
-get("next").addEventListener("click", () => { page += 1; update(); get("heading").scrollIntoView(); });
 get("close").addEventListener("click", () => viewer.close());
 viewer.addEventListener("click", (event) => { if (event.target === viewer) viewer.close(); });
 viewer.addEventListener("close", () => get("viewer-body").replaceChildren());
