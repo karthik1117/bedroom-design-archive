@@ -8,7 +8,7 @@ const gallery = get("results");
 const viewer = get("viewer");
 const size = 60;
 const sections = ["Generated designs", "Design boards", "Catalogue artwork", "Reference material", "Research references", "Research sources", "Films"];
-const roundOrder = ["Phase 2 · round 2 and later", "Phase 2 · round 1 and pilots", "Studio V2 · whole room", "Studio V2 · 120-design catalogue", "November bedroom kit"];
+const roundOrder = ["Phase 2 · TV-led refinement", "Phase 2 · round 2 and later", "Phase 2 · round 1 and pilots", "Studio V2 · whole room", "Studio V2 · 120-design catalogue", "November bedroom kit"];
 
 function node(tag, text, className) {
   const elem = document.createElement(tag);
@@ -41,15 +41,28 @@ function option(value, label = value) {
   return elem;
 }
 
-const saved = new URLSearchParams(location.hash.slice(1));
-const state = Object.fromEntries(filters.map((key) => [key, saved.get(key) || ""]));
-if (!saved.has("section")) state.section = "Generated designs";
-search.value = saved.get("q") || "";
-const requestedPage = Number(saved.get("page"));
-let page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+const state = {};
+let page = 1;
+let renderedHash;
+let editingSearch = false;
 const records = archive?.records || [];
 const searchable = records.map((r) => [r.title, r.theme, r.job, r.section, r.round, r.group, r.status, r.wave, r.revision, r.credit, r.source, r.detail, r.note]
   .filter(Boolean).join(" ").toLowerCase());
+
+function galleryHash(number = page) {
+  return "#" + new URLSearchParams({...state, q: search.value, page: String(number)});
+}
+
+function syncFromLocation() {
+  if (location.hash === renderedHash) return;
+  const saved = new URLSearchParams(location.hash.slice(1));
+  for (const key of filters) state[key] = saved.get(key) ?? (key === "section" ? "Generated designs" : "");
+  search.value = saved.get("q") || "";
+  const requestedPage = Number(saved.get("page"));
+  page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  editingSearch = false;
+  update();
+}
 
 function options() {
   let subset = records;
@@ -149,7 +162,8 @@ function makeCard(r) {
 
 function goToPage(number) {
   page = number;
-  update();
+  editingSearch = false;
+  update({recordHistory: true});
   const heading = get("heading");
   heading.focus({preventScroll: true});
   heading.scrollIntoView();
@@ -160,47 +174,53 @@ const pagers = [...document.querySelectorAll(".paging")].map((nav) => {
   const previous = nav.querySelector("[data-previous]");
   const next = nav.querySelector("[data-next]");
   const numbers = nav.querySelector("[data-page-numbers]");
-  const input = nav.querySelector("input");
+  const jump = nav.querySelector("select");
   previous.addEventListener("click", () => goToPage(page - 1));
   next.addEventListener("click", () => goToPage(page + 1));
-  nav.querySelector("form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    goToPage(input.valueAsNumber);
-  });
-  return {nav, previous, next, numbers, input};
+  jump.addEventListener("change", () => goToPage(Number(jump.value)));
+  return {nav, previous, next, numbers, jump};
 });
 
 function updatePagination(pages) {
   const shown = [...new Set([1, page - 2, page - 1, page, page + 1, page + 2, pages])]
     .filter((number) => number >= 1 && number <= pages)
     .sort((a, b) => a - b);
-  for (const {nav, previous, next, numbers, input} of pagers) {
+  for (const {nav, previous, next, numbers, jump} of pagers) {
     nav.hidden = pages < 2;
     previous.disabled = page === 1;
     next.disabled = page === pages;
-    input.max = pages;
-    input.value = page;
+    if (jump.options.length !== pages) {
+      jump.replaceChildren(...Array.from({length: pages}, (_, index) => option(index + 1, "Page " + (index + 1))));
+    }
+    jump.value = page;
     numbers.replaceChildren();
     for (const [index, number] of shown.entries()) {
       if (index && number > shown[index - 1] + 1) {
-        const gap = node("span", "…");
+        const gap = node("span", "…", "page-gap");
         gap.setAttribute("aria-hidden", "true");
         numbers.append(gap);
       }
-      const button = node("button", String(number));
-      button.type = "button";
-      button.setAttribute("aria-label", "Page " + number);
       if (number === page) {
-        button.setAttribute("aria-current", "page");
-        button.disabled = true;
+        const current = node("span", String(number), "page-number");
+        current.setAttribute("aria-current", "page");
+        current.setAttribute("aria-label", "Page " + number);
+        numbers.append(current);
+        continue;
       }
-      button.addEventListener("click", () => goToPage(number));
-      numbers.append(button);
+      const anchor = link(String(number), galleryHash(number));
+      anchor.className = "page-number";
+      anchor.setAttribute("aria-label", "Page " + number);
+      anchor.addEventListener("click", (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        goToPage(number);
+      });
+      numbers.append(anchor);
     }
   }
 }
 
-function update() {
+function update({recordHistory = false} = {}) {
   options();
   const tokens = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const matches = records.filter((r, index) =>
@@ -221,8 +241,11 @@ function update() {
   get("count").textContent = matches.length.toLocaleString() + " matches" +
     (pages > 1 ? " · Page " + page + " of " + pages : "");
   updatePagination(pages);
-  const hash = new URLSearchParams({...state, q: search.value, page: String(page)});
-  history.replaceState(null, "", "#" + hash);
+  renderedHash = galleryHash();
+  if (renderedHash !== location.hash) {
+    if (recordHistory) history.pushState(null, "", renderedHash);
+    else history.replaceState(null, "", renderedHash);
+  }
 }
 
 if (archive) {
@@ -242,10 +265,18 @@ for (const [i, key] of filters.entries()) {
     state[key] = get(key).value;
     for (const other of filters.slice(i + 1)) state[other] = "";
     page = 1;
-    update();
+    editingSearch = false;
+    update({recordHistory: true});
   });
 }
-search.addEventListener("input", () => { page = 1; update(); });
+search.addEventListener("input", () => {
+  page = 1;
+  update({recordHistory: !editingSearch});
+  editingSearch = true;
+});
+search.addEventListener("blur", () => { editingSearch = false; });
+window.addEventListener("popstate", syncFromLocation);
+window.addEventListener("hashchange", syncFromLocation);
 get("close").addEventListener("click", () => viewer.close());
 viewer.addEventListener("click", (event) => { if (event.target === viewer) viewer.close(); });
 viewer.addEventListener("close", () => get("viewer-body").replaceChildren());
@@ -270,4 +301,4 @@ zipIndex.addEventListener("toggle", () => {
     list.append(entry);
   }
 });
-update();
+syncFromLocation();

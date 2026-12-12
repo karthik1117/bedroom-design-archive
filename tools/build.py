@@ -150,6 +150,8 @@ def phase2_group(parts, row):
     if parts[1] == "renders" and stage == "contact_sheets":
         return "Design boards", "Phase 2 · reviews", "Contact sheets"
     job = row.get("job", "")
+    if job.startswith("R5-"):
+        return "Generated designs", "Phase 2 · TV-led refinement", row.get("theme") or "Round 5 studies"
     if job.startswith("R2-"):
         return "Generated designs", "Phase 2 · round 2 and later", row.get("theme") or "Whole-room themes"
     return "Generated designs", "Phase 2 · round 1 and pilots", row.get("theme") or stage
@@ -214,7 +216,7 @@ def add(path, payload, source, pool, pending, *, root=None, parts=None, raw=Fals
         job_data = queues.get(job, {})
         if job:
             row.update(job=job, track=job_data.get("track"), family=job_data.get("group"))
-            code = re.match(r"(?:(?:R2|P2)-)?(T\d\d|BD\d\d)(?:-|$)", job)
+            code = re.match(r"(?:(?:R2|R5|P2)-)?(T\d\d|BD\d\d)(?:-|$)", job)
             if code:
                 theme = code[1]
                 row["theme"] = f"{theme} · {r2_themes[theme]['name']}" if theme in r2_themes else f"{theme} · {r1_themes.get(theme,theme)}"
@@ -227,6 +229,10 @@ def add(path, payload, source, pool, pending, *, root=None, parts=None, raw=Fals
                 row["theme"] = job_data.get("group")
             else:
                 row["title"] = job
+            if job.startswith("R5-"):
+                row["theme"] = sidecar.get("theme") or row.get("theme")
+                row["title"] = sidecar.get("purpose") or row["title"]
+                row["revision"] = "Round 5"
         if attempt is not None:
             row["attempt"] = int(attempt)
         independent = review_index.get((job, int(attempt))) if attempt is not None else None
@@ -264,7 +270,7 @@ def add(path, payload, source, pool, pending, *, root=None, parts=None, raw=Fals
         elif isinstance(inp, list):
             refs.extend(x if isinstance(x, str) else x.get("path") for x in inp if isinstance(x, (str, dict)))
         row["refs"] = list(dict.fromkeys(rel_safe(v) for v in refs if isinstance(v, str)))
-        row["detail"] = str(sidecar.get("purpose") or job_data.get("purpose") or job_data.get("view") or "")[:260]
+        row["detail"] = str(sidecar.get("view") or sidecar.get("purpose") or job_data.get("purpose") or job_data.get("view") or "")[:260]
     if raw:
         row.update(section="Generated designs", round="Chat · ImageGen originals", group="Recovered chat output")
     elif root is None:

@@ -6,16 +6,23 @@
   <meta name="description" content="Bedroom design renders, individual attempts, room studies and reference sources organized by round.">
   <meta name="robots" content="noindex,nofollow">
   <title>Bedroom Design Archive</title>
-  <link rel="stylesheet" href="gallery.css?v=page-navigation">
-  <script src="archive-data.js" defer></script>
-  <script src="gallery.js?v=page-navigation" defer></script>
+  <link rel="stylesheet" href="gallery.css?v=offline-gallery">
+  <script src="archive-data.js?v=tv-refinement" defer></script>
+  <script src="gallery.js?v=offline-gallery" defer></script>
 </head>
 <body>
   <header class="masthead">
     <div class="wrap">
-      <div class="topline"><span>Bedroom design studio</span><a href="inventory.json" download="bedroom-design-inventory.json">Download inventory</a></div>
+      <div class="topline">
+        <span>Bedroom design studio</span>
+        <div class="downloads">
+          <a class="download-gallery" href="https://github.com/karthik1117/bedroom-design-archive/archive/refs/heads/main.zip">Download full gallery ZIP</a>
+          <a href="inventory.json" download="bedroom-design-inventory.json">Inventory JSON</a>
+        </div>
+      </div>
       <h1>Bedroom design archive</h1>
       <p class="lede">Browse every saved design attempt, earlier layouts, and the references that informed them.</p>
+      <p class="download-note">The ZIP includes the gallery images and saved references. Extract it and open <code>index.html</code> to browse offline.</p>
       <div id="overview" class="overview" aria-label="Archive totals"></div>
     </div>
   </header>
@@ -41,10 +48,7 @@
         <span data-page-numbers class="page-numbers"></span>
         <button data-next type="button">Next</button>
       </div>
-      <form class="page-jump">
-        <label>Jump to page <input type="number" min="1" step="1" inputmode="numeric" required></label>
-        <button type="submit">Go</button>
-      </form>
+      <label class="page-jump">Go to page <select></select></label>
     </template>
     <details id="zip-index">
       <summary>Files indexed from the original ZIP archives</summary>
