@@ -394,6 +394,36 @@ for catalog in reference_catalogs:
         except csv.Error as error:
             raise RuntimeError(f"{abs_source(catalog)}: {error}") from error
 
+# References also appear in prose syntheses and in the latest material checks.
+catalogued = {r["url"] for r in link_records} | {r["visual_url"] for r in link_records}
+notes_dirs = [
+    studio / "phase2/research", studio / "research_notes",
+    home / "Bedroom_Studio_Kit/research", home / "bedroom-kit/research",
+]
+notes_paths = [p for directory in notes_dirs for p in directory.rglob("*.md")]
+notes_paths.extend((studio / "phase2/renders/candidates").rglob("resume_review_*.json"))
+for note_path in sorted(notes_paths):
+    short_path = note_path.relative_to(home)
+    contents = note_path.read_text(encoding="utf-8", errors="replace")
+    heading = next((line.lstrip("# ").strip() for line in contents.splitlines() if line.startswith("# ")), brief(note_path))
+    topic = short_path.parts[-2].replace("_", " ")
+    if note_path.suffix == ".json":
+        topic = "Sit-stand desk and monitor arms"
+    for candidate in re.findall(r'https?://[^<>"\s\]\)]+', contents):
+        href = source_url(candidate.rstrip('.,;'))
+        host = urlparse(href).hostname
+        if not host or "." not in host or href in catalogued:
+            continue
+        catalogued.add(href)
+        link_records.append({
+            "title": host + " · " + heading,
+            "url": href, "credit": host, "section": "Research sources",
+            "round": f"{root_info[short_path.parts[0]]} · research notes",
+            "group": topic, "source": short_path.as_posix(), "media": "link",
+            "status": "Source",
+        })
+
+
 for record in records:
     refs = []
     for raw in record["refs"]:
