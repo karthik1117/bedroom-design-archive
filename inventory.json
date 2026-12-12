@@ -26820,6 +26820,299 @@
       "group": "T35 · Honeycomb"
     },
     {
+      "url": "media/3d4dba30c609a326bf220674.webp",
+      "thumb": "media/thumb/3d4dba30c609a326bf220674.webp",
+      "media": "image",
+      "title": "One-row desk and matching mica",
+      "source": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R5-T03-A/attempt_01.png",
+      "status": "Rejected",
+      "refs": [
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/bases/BASE-3_desk_window_wall_WORK01.png",
+          "url": "media/25b4ccef8c8c13bad47076f2.webp"
+        },
+        {
+          "label": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-98bfe04f-0f7b-48e6-aa35-078d7c97f364.png",
+          "url": "media/481a8704825af52732171e6a.webp"
+        },
+        {
+          "label": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-15853ff2-c885-46c6-80c6-504b15c52058.png",
+          "url": "media/cc769a15aafa23e10aa67e15.webp"
+        },
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R2-T03-B/attempt_03.png",
+          "url": "media/5e989738075f931783adafd0.webp"
+        }
+      ],
+      "job": "R5-T03-A",
+      "track": null,
+      "family": null,
+      "theme": "Olive Grove · walnut mica",
+      "revision": "Round 5",
+      "attempt": 1,
+      "review": [
+        "The moving desk intrudes across the original window seat and the monitor is missing or flattened. The display shelf runs across the glazing. The render adds an electrical plate and leaves exposed temporary ceiling wires."
+      ],
+      "detail": "Desk and window seat",
+      "section": "Generated designs",
+      "round": "Phase 2 · TV-led refinement",
+      "group": "Olive Grove · walnut mica",
+      "aliases": [
+        "ImageGen originals/01a266d5-b1a2-7bc2-9ed0-11a4c6333d26/exec-00fc37e1-fcd7-4d94-8d44-31b3b39be115.png"
+      ]
+    },
+    {
+      "url": "media/77f6bb0d13ab0451b79158d1.webp",
+      "thumb": "media/thumb/77f6bb0d13ab0451b79158d1.webp",
+      "media": "image",
+      "title": "One-row desk · standing and bench clearance",
+      "source": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R5-T03-A/attempt_02.png",
+      "status": "Rejected",
+      "refs": [
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/bases/BASE-3_desk_window_wall_WORK01.png",
+          "url": "media/25b4ccef8c8c13bad47076f2.webp"
+        }
+      ],
+      "job": "R5-T03-A",
+      "track": null,
+      "family": null,
+      "theme": "Olive Grove · walnut mica",
+      "revision": "Round 5",
+      "attempt": 2,
+      "review": [
+        "The desk outlet center shifts from approximately (25.1%, 66.8%) in BASE-3 to (22.2%, 70.4%) in the render. A loose cable coil is still visible. Left and right wall fittings are drawn as exposed dark unfinished boxes.",
+        "The rear opening fits the general site area, but its visible left head is roughly 1.3 frame-percentage points high and the sill roughly 1 point low. The grille details are also redrawn. Percentages describe the image, not field dimensions.",
+        "The white gap immediately over the workstation is covered. A narrow off-white strip remains visible under the mica at the actual window head. Resolve whether this is a cladding return or the existing window recess finish using the site section.",
+        "Eight shutter faces are visible but no working pulls are illustrated; confirm specified hardware or push-latches."
+      ],
+      "detail": "Desk and window seat",
+      "section": "Generated designs",
+      "round": "Phase 2 · TV-led refinement",
+      "group": "Olive Grove · walnut mica",
+      "aliases": [
+        "ImageGen originals/01a266d5-b1a2-7bc2-9ed0-11a4c6333d26/exec-fe8f9140-5aa6-474e-9a34-703a63bdf598.png"
+      ]
+    },
+    {
+      "url": "media/0ad30b1cba1b711930f8337c.webp",
+      "thumb": "media/thumb/0ad30b1cba1b711930f8337c.webp",
+      "media": "image",
+      "title": "One-row desk · finished mica and electrical covers",
+      "source": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R5-T03-A/attempt_03.png",
+      "status": "Rejected",
+      "refs": [
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/bases/BASE-3_desk_window_wall_WORK01.png",
+          "url": "media/25b4ccef8c8c13bad47076f2.webp"
+        }
+      ],
+      "job": "R5-T03-A",
+      "track": null,
+      "family": null,
+      "theme": "Olive Grove · walnut mica",
+      "revision": "Round 5",
+      "attempt": 3,
+      "review": [
+        "The localized edit finishes the rough wall boxes and replaces the loose construction coil with a cleaner cable loop, but moves the desk outlet farther from BASE-3. Its center appears at about (33.2%, 68.9%) compared with the actual (25.1%, 66.8%). A02 was at roughly (22",
+        "The original eight loft shutter faces are retained, with seven discernible pulls. The far-right door edge has no clearly separate eighth pull.",
+        "The opening remains visually open and close to site size, but head/sill and grille deviations from A02 carry over. A narrow pale head return remains under the walnut facing at the window."
+      ],
+      "repair": "attempt_02.png",
+      "detail": "Desk and window seat",
+      "section": "Generated designs",
+      "round": "Phase 2 · TV-led refinement",
+      "group": "Olive Grove · walnut mica",
+      "aliases": [
+        "ImageGen originals/01a266d5-b1a2-7bc2-9ed0-11a4c6333d26/exec-6221010f-e3b9-41ea-a372-a64f8371a8e7.png"
+      ]
+    },
+    {
+      "url": "media/cd7d6d35238391ad95be51e9.webp",
+      "thumb": "media/thumb/cd7d6d35238391ad95be51e9.webp",
+      "media": "image",
+      "title": "Walnut mica and olive · coordinated room",
+      "source": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R5-T03-H/attempt_01.png",
+      "status": "Rejected",
+      "refs": [
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/bases/BASE-8_whole_room_P16_nov_unpainted.png",
+          "url": "media/2f303d3325546cd3dfa98bc2.webp"
+        },
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R5-T03-R-a/attempt_01.png",
+          "url": "media/587f97108804399bcfcb0511.webp"
+        }
+      ],
+      "job": "R5-T03-H",
+      "track": null,
+      "family": null,
+      "theme": "Olive Grove · walnut mica",
+      "revision": "Round 5",
+      "attempt": 1,
+      "review": [
+        "Loft opens/closes as four visual bays and eight leaves but expands in projection from roughly x30.6%–71.8% to x26.8%–73.4%. Right recess shape, right edge and sill drift. Left window gains a dark picture-frame surround absent from BASE-8; its sill rises conspicuously re",
+        "Electrical covers remain as a general set but move. High and middle-left covers are at about x25.6% rather than x29.2%. The desk cover moves from about (39.5%,65.8%) to (36.5%,60.1%). The right covers also sit higher than on site.",
+        "A bright linear highlight under the loft reads like a concealed strip in places; no strip should be specified without deciding the power and access.",
+        "The door and threshold are out of frame, so this image cannot establish the right-hand console limit or entry sweep."
+      ],
+      "detail": "Whole room · day",
+      "section": "Generated designs",
+      "round": "Phase 2 · TV-led refinement",
+      "group": "Olive Grove · walnut mica",
+      "aliases": [
+        "ImageGen originals/01a266d5-b1a2-7bc2-9ed0-11a4c6333d26/exec-ad62853e-8d43-48a7-9197-b4f7d9681ecd.png"
+      ]
+    },
+    {
+      "url": "media/587f97108804399bcfcb0511.webp",
+      "thumb": "media/thumb/587f97108804399bcfcb0511.webp",
+      "media": "image",
+      "title": "Walnut fold",
+      "source": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R5-T03-R-a/attempt_01.png",
+      "status": "Rejected",
+      "refs": [
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/bases/BASE-4c_tv_wall_wide_second_shot_11Dec.png",
+          "url": "media/8f1a6fa4d9cacbee8f224dfc.webp"
+        },
+        {
+          "label": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-98bfe04f-0f7b-48e6-aa35-078d7c97f364.png",
+          "url": "media/481a8704825af52732171e6a.webp"
+        },
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R2-T03-B/attempt_03.png",
+          "url": "media/5e989738075f931783adafd0.webp"
+        },
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R2-T03-R/attempt_12.png",
+          "url": "media/95a60ef18133508f890966fc.webp"
+        }
+      ],
+      "job": "R5-T03-R-a",
+      "track": null,
+      "family": null,
+      "theme": "Olive Grove · walnut mica",
+      "revision": "Round 5",
+      "attempt": 1,
+      "review": [
+        "The low socket is around 29% across rather than 33%. The entry jamb has moved from about 73% to 76% across, with threshold and skirting drift and a change to the bench junction."
+      ],
+      "detail": "TV wall",
+      "section": "Generated designs",
+      "round": "Phase 2 · TV-led refinement",
+      "group": "Olive Grove · walnut mica",
+      "aliases": [
+        "ImageGen originals/01a266d5-b1a2-7bc2-9ed0-11a4c6333d26/exec-14768f1d-c5b2-4c1c-b4ad-4a67459ce184.png"
+      ]
+    },
+    {
+      "url": "media/f4489741879e50f27920262c.webp",
+      "thumb": "media/thumb/f4489741879e50f27920262c.webp",
+      "media": "image",
+      "title": "Walnut fold · source-photo correction",
+      "source": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R5-T03-R-a/attempt_02.png",
+      "status": "Rejected",
+      "refs": [
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/bases/BASE-4c_tv_wall_wide_second_shot_11Dec.png",
+          "url": "media/8f1a6fa4d9cacbee8f224dfc.webp"
+        }
+      ],
+      "job": "R5-T03-R-a",
+      "track": null,
+      "family": null,
+      "theme": "Olive Grove · walnut mica",
+      "revision": "Round 5",
+      "attempt": 2,
+      "review": [
+        "Square middle switch sits roughly four percentage points right of the source center. Its actual center appears near the current panel's right edge, so reducing the panel width may be necessary to keep it functional.",
+        "The low socket is still slightly left of its source center and close to the backing panel edge. The high box is depicted as a power outlet; its actual function must not be inferred from the render.",
+        "The left threshold arrival and adjacent skirting/floor joint still sit visibly lower than the original normalized frame; granite pattern and trim boundaries have been reinterpreted. Do not scale the console or clearances from this perspective."
+      ],
+      "detail": "TV wall",
+      "section": "Generated designs",
+      "round": "Phase 2 · TV-led refinement",
+      "group": "Olive Grove · walnut mica",
+      "aliases": [
+        "ImageGen originals/01a266d5-b1a2-7bc2-9ed0-11a4c6333d26/exec-dacffab1-35cc-48f8-b67a-02135a4bf094.png"
+      ]
+    },
+    {
+      "url": "media/796652e8235ced2e8562c977.webp",
+      "thumb": "media/thumb/796652e8235ced2e8562c977.webp",
+      "media": "image",
+      "title": "Walnut fold · clear switch and acoustic cabinet",
+      "source": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R5-T03-R-a/attempt_03.png",
+      "status": "Rejected",
+      "refs": [
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/bases/BASE-4c_tv_wall_wide_second_shot_11Dec.png",
+          "url": "media/8f1a6fa4d9cacbee8f224dfc.webp"
+        }
+      ],
+      "job": "R5-T03-R-a",
+      "track": null,
+      "family": null,
+      "theme": "Olive Grove · walnut mica",
+      "revision": "Round 5",
+      "attempt": 3,
+      "review": [
+        "The square switch and low socket still miss the original centers. Photo percentages are approximate and do not confirm physical operability.",
+        "The threshold and far end of skirting sit visibly lower than the original in normalized photo coordinates, by roughly four percentage points at the threshold start. Floor borders and trim are redrawn."
+      ],
+      "repair": "attempt_02.png",
+      "detail": "TV wall",
+      "section": "Generated designs",
+      "round": "Phase 2 · TV-led refinement",
+      "group": "Olive Grove · walnut mica",
+      "aliases": [
+        "ImageGen originals/01a266d5-b1a2-7bc2-9ed0-11a4c6333d26/exec-b1d07cfe-fa3e-42db-b17e-276be95cc270.png"
+      ]
+    },
+    {
+      "url": "media/32203cf2b53d5d89089ee56a.webp",
+      "thumb": "media/thumb/32203cf2b53d5d89089ee56a.webp",
+      "media": "image",
+      "title": "Olive contour and bronze",
+      "source": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R5-T03-R-b/attempt_01.png",
+      "status": "Rejected",
+      "refs": [
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/bases/BASE-4c_tv_wall_wide_second_shot_11Dec.png",
+          "url": "media/8f1a6fa4d9cacbee8f224dfc.webp"
+        },
+        {
+          "label": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-15853ff2-c885-46c6-80c6-504b15c52058.png",
+          "url": "media/cc769a15aafa23e10aa67e15.webp"
+        },
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R2-T03-B/attempt_03.png",
+          "url": "media/5e989738075f931783adafd0.webp"
+        },
+        {
+          "label": "Bedroom_Design_Studio_V2/phase2/renders/candidates/R2-T03-R/attempt_12.png",
+          "url": "media/95a60ef18133508f890966fc.webp"
+        }
+      ],
+      "job": "R5-T03-R-b",
+      "track": null,
+      "family": null,
+      "theme": "Olive Grove · walnut mica",
+      "revision": "Round 5",
+      "attempt": 1,
+      "review": [
+        "Temporary diagonal timber brace remains at the entry. The jamb, threshold, bench edge and skirting drift. The square switch is lower than on site."
+      ],
+      "detail": "TV wall",
+      "section": "Generated designs",
+      "round": "Phase 2 · TV-led refinement",
+      "group": "Olive Grove · walnut mica",
+      "aliases": [
+        "ImageGen originals/01a266d5-b1a2-7bc2-9ed0-11a4c6333d26/exec-0e3e60ad-5519-479e-9b9b-8065a4485ec5.png"
+      ]
+    },
+    {
       "url": "media/db0f26e3cd208f962945d396.webp",
       "thumb": "media/thumb/db0f26e3cd208f962945d396.webp",
       "media": "image",
@@ -79526,11 +79819,35 @@
       "group": "Images shared in this chat"
     },
     {
+      "url": "media/481a8704825af52732171e6a.webp",
+      "thumb": "media/thumb/481a8704825af52732171e6a.webp",
+      "media": "image",
+      "title": "44ed3c13-77a0-41be-8842-a4816fbb732b-0724d0eb-84d6-4044-a339-b23843845fbe",
+      "source": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-0724d0eb-84d6-4044-a339-b23843845fbe.png",
+      "status": "Unreviewed",
+      "refs": [],
+      "section": "Reference material",
+      "round": "Chat · attachments",
+      "group": "Images shared in this chat"
+    },
+    {
       "url": "media/7742b759d4a472c90509b794.webp",
       "thumb": "media/thumb/7742b759d4a472c90509b794.webp",
       "media": "image",
       "title": "44ed3c13-77a0-41be-8842-a4816fbb732b-13f3eb1e-397f-4369-aaa0-ab0bd469c43e",
       "source": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-13f3eb1e-397f-4369-aaa0-ab0bd469c43e.png",
+      "status": "Unreviewed",
+      "refs": [],
+      "section": "Reference material",
+      "round": "Chat · attachments",
+      "group": "Images shared in this chat"
+    },
+    {
+      "url": "media/cc769a15aafa23e10aa67e15.webp",
+      "thumb": "media/thumb/cc769a15aafa23e10aa67e15.webp",
+      "media": "image",
+      "title": "44ed3c13-77a0-41be-8842-a4816fbb732b-15853ff2-c885-46c6-80c6-504b15c52058",
+      "source": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-15853ff2-c885-46c6-80c6-504b15c52058.png",
       "status": "Unreviewed",
       "refs": [],
       "section": "Reference material",
@@ -79651,6 +79968,18 @@
       "media": "image",
       "title": "44ed3c13-77a0-41be-8842-a4816fbb732b-555d1d93-29b2-43d5-8a33-a12a4640fa92",
       "source": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-555d1d93-29b2-43d5-8a33-a12a4640fa92.png",
+      "status": "Unreviewed",
+      "refs": [],
+      "section": "Reference material",
+      "round": "Chat · attachments",
+      "group": "Images shared in this chat"
+    },
+    {
+      "url": "media/5958f91fcf1137cef6377ad3.webp",
+      "thumb": "media/thumb/5958f91fcf1137cef6377ad3.webp",
+      "media": "image",
+      "title": "44ed3c13-77a0-41be-8842-a4816fbb732b-58ac7c9f-b17b-4427-be8a-99336b69167a",
+      "source": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-58ac7c9f-b17b-4427-be8a-99336b69167a.png",
       "status": "Unreviewed",
       "refs": [],
       "section": "Reference material",
@@ -79814,6 +80143,18 @@
       "group": "Images shared in this chat"
     },
     {
+      "url": "media/481a8704825af52732171e6a.webp",
+      "thumb": "media/thumb/481a8704825af52732171e6a.webp",
+      "media": "image",
+      "title": "44ed3c13-77a0-41be-8842-a4816fbb732b-98bfe04f-0f7b-48e6-aa35-078d7c97f364",
+      "source": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-98bfe04f-0f7b-48e6-aa35-078d7c97f364.png",
+      "status": "Unreviewed",
+      "refs": [],
+      "section": "Reference material",
+      "round": "Chat · attachments",
+      "group": "Images shared in this chat"
+    },
+    {
       "url": "media/fab5d24bb51b7aef9325c1d4.webp",
       "thumb": "media/thumb/fab5d24bb51b7aef9325c1d4.webp",
       "media": "image",
@@ -79867,6 +80208,18 @@
       "media": "image",
       "title": "44ed3c13-77a0-41be-8842-a4816fbb732b-c652a294-90c4-495e-bf64-f7d1d298712e",
       "source": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-c652a294-90c4-495e-bf64-f7d1d298712e.png",
+      "status": "Unreviewed",
+      "refs": [],
+      "section": "Reference material",
+      "round": "Chat · attachments",
+      "group": "Images shared in this chat"
+    },
+    {
+      "url": "media/5958f91fcf1137cef6377ad3.webp",
+      "thumb": "media/thumb/5958f91fcf1137cef6377ad3.webp",
+      "media": "image",
+      "title": "44ed3c13-77a0-41be-8842-a4816fbb732b-c77746c9-f18a-4d65-ad47-a6a1efb9a9ab",
+      "source": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-c77746c9-f18a-4d65-ad47-a6a1efb9a9ab.png",
       "status": "Unreviewed",
       "refs": [],
       "section": "Reference material",
@@ -79963,6 +80316,18 @@
       "media": "image",
       "title": "44ed3c13-77a0-41be-8842-a4816fbb732b-f8f23a21-ff89-44f1-99ef-18a97c146b5e",
       "source": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-f8f23a21-ff89-44f1-99ef-18a97c146b5e.png",
+      "status": "Unreviewed",
+      "refs": [],
+      "section": "Reference material",
+      "round": "Chat · attachments",
+      "group": "Images shared in this chat"
+    },
+    {
+      "url": "media/cc769a15aafa23e10aa67e15.webp",
+      "thumb": "media/thumb/cc769a15aafa23e10aa67e15.webp",
+      "media": "image",
+      "title": "44ed3c13-77a0-41be-8842-a4816fbb732b-fc4b46ac-a07d-4e61-a85d-bfb4517d40dd",
+      "source": "Chat attachments/44ed3c13-77a0-41be-8842-a4816fbb732b-fc4b46ac-a07d-4e61-a85d-bfb4517d40dd.png",
       "status": "Unreviewed",
       "refs": [],
       "section": "Reference material",
@@ -97192,8 +97557,8 @@
     }
   ],
   "stats": {
-    "visualEntries": 4174,
-    "uniqueMedia": 3169,
+    "visualEntries": 4188,
+    "uniqueMedia": 3180,
     "referenceEntries": 930,
     "zipCount": 36
   }
