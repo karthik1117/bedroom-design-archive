@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 777" width="1280" height="777">
+<title>Tree window bed-head placement guide</title>
+<image href="../site/P13.png" width="1280" height="720"/>
+<g fill="none" stroke="#fbba43" stroke-width="3">
+<polyline points="279,606 897,576"/><polyline points="556,492 787,489"/><circle cx="628" cy="206" r="14"/>
+<polyline points="345,573 540,563 650,558" stroke-dasharray="10 6"/>
+</g>
+<g fill="#fbba43" stroke="#222" stroke-width="0.6" font-size="18" font-weight="bold" font-family="sans-serif">
+<text x="283" y="644">Bed head against this tree-window wall plane, below the sill level</text>
+<text x="652" y="210">Existing high sleeve</text><text x="591" y="535">Granite tree sill</text>
+</g>
+<rect y="720" width="1280" height="57" fill="#304437"/>
+<text x="20" y="755" fill="#faf8f1" font-size="18" font-family="sans-serif">P13 facing the actual tree window | Dashed line shows headboard direction only | Site-fit size and placement are provisional</text>
+</svg>

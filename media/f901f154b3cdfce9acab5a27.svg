@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="875" viewBox="0 0 1240 875">
+<rect width="1240" height="875" fill="#faf9f5"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#253331">
+<text x="40" y="38" font-size="25" font-weight="bold" text-anchor="start" fill="#253331">WARDROBE / DESIGN INTENT</text>
+<text x="40" y="64" font-size="14" font-weight="normal" text-anchor="start" fill="#253331">Latest single-drawer revision + two-board clothing proposal · nominal dimensions in mm</text>
+<text x="40" y="85" font-size="13" font-weight="normal" text-anchor="start" fill="#a05c40">Not a cutting drawing. Confirm frame, hinge, plinth, actual leaf sizes and 450 mm shelf position on site.</text>
+<text x="40" y="112" font-size="14" font-weight="bold" text-anchor="start" fill="#253331">EXISTING LOFT · 4 openings / 8 inset leaves · width &amp; clear opening sizes not surveyed</text>
+<rect x="85" y="128" width="1052" height="88" fill="#a77b4e" stroke="#645e55" stroke-width="1"/>
+<rect x="92.0" y="135" width="251.5" height="64" fill="#eee4d2" stroke="#705a44" stroke-width="1"/>
+<line x1="217.75" y1="135" x2="217.75" y2="199" stroke="#505a54" stroke-width="1"/>
+<line x1="210.75" y1="180" x2="210.75" y2="195" stroke="#b69a63" stroke-width="3"/>
+<line x1="224.75" y1="180" x2="224.75" y2="195" stroke="#b69a63" stroke-width="3"/>
+<rect x="351.5" y="135" width="251.5" height="64" fill="#eee4d2" stroke="#705a44" stroke-width="1"/>
+<line x1="477.25" y1="135" x2="477.25" y2="199" stroke="#505a54" stroke-width="1"/>
+<line x1="470.25" y1="180" x2="470.25" y2="195" stroke="#b69a63" stroke-width="3"/>
+<line x1="484.25" y1="180" x2="484.25" y2="195" stroke="#b69a63" stroke-width="3"/>
+<rect x="611.0" y="135" width="251.5" height="64" fill="#eee4d2" stroke="#705a44" stroke-width="1"/>
+<line x1="736.75" y1="135" x2="736.75" y2="199" stroke="#505a54" stroke-width="1"/>
+<line x1="729.75" y1="180" x2="729.75" y2="195" stroke="#b69a63" stroke-width="3"/>
+<line x1="743.75" y1="180" x2="743.75" y2="195" stroke="#b69a63" stroke-width="3"/>
+<rect x="870.5" y="135" width="251.5" height="64" fill="#eee4d2" stroke="#705a44" stroke-width="1"/>
+<line x1="996.25" y1="135" x2="996.25" y2="199" stroke="#505a54" stroke-width="1"/>
+<line x1="989.25" y1="180" x2="989.25" y2="195" stroke="#b69a63" stroke-width="3"/>
+<line x1="1003.25" y1="180" x2="1003.25" y2="195" stroke="#b69a63" stroke-width="3"/>
+<text x="611.0" y="232" font-size="12" font-weight="normal" text-anchor="middle" fill="#253331">Existing 100 mm bottom rail / three 60 mm posts · schematic, not to scale</text>
+<text x="85" y="244" font-size="18" font-weight="bold" text-anchor="start" fill="#253331">01 / Closed wardrobe</text>
+<text x="700" y="244" font-size="18" font-weight="bold" text-anchor="start" fill="#253331">02 / Open carcass (doors omitted)</text>
+<rect x="85" y="258" width="437.5" height="487.5" fill="#a77b4e" stroke="#645e55" stroke-width="1"/>
+<rect x="89.75" y="262.75" width="428.0" height="478.0" fill="#eee4d2" stroke="#645e55" stroke-width="1"/>
+<line x1="222.5" y1="262.75" x2="222.5" y2="740.75" stroke="#645e55" stroke-width="1.2"/>
+<line x1="372.5" y1="262.75" x2="372.5" y2="740.75" stroke="#645e55" stroke-width="1.2"/>
+<rect x="93.75" y="295.5" width="100.0" height="412.5" rx="9" fill="#bcced0" stroke="#b69a63" stroke-width="2"/>
+<line x1="210.5" y1="458" x2="210.5" y2="558" stroke="#ac915b" stroke-width="4"/>
+<line x1="360.5" y1="458" x2="360.5" y2="558" stroke="#ac915b" stroke-width="4"/>
+<line x1="384.5" y1="458" x2="384.5" y2="558" stroke="#ac915b" stroke-width="4"/>
+<rect x="81" y="745.5" width="445.5" height="10" fill="#76797b" stroke="#645e55" stroke-width="1"/>
+<text x="85" y="772.5" font-size="12" font-weight="normal" text-anchor="start" fill="#253331">Granite plinth retained (0 datum = top)</text>
+<line x1="85" y1="797.5" x2="222.5" y2="797.5" stroke="#505a54" stroke-width="1"/>
+<line x1="85" y1="792.5" x2="85" y2="802.5" stroke="#505a54" stroke-width="1"/>
+<line x1="222.5" y1="792.5" x2="222.5" y2="802.5" stroke="#505a54" stroke-width="1"/>
+<text x="153.75" y="790.5" font-size="13" font-weight="normal" text-anchor="middle" fill="#253331">550</text>
+<line x1="222.5" y1="797.5" x2="372.5" y2="797.5" stroke="#505a54" stroke-width="1"/>
+<line x1="222.5" y1="792.5" x2="222.5" y2="802.5" stroke="#505a54" stroke-width="1"/>
+<line x1="372.5" y1="792.5" x2="372.5" y2="802.5" stroke="#505a54" stroke-width="1"/>
+<text x="297.5" y="790.5" font-size="13" font-weight="normal" text-anchor="middle" fill="#253331">600</text>
+<line x1="372.5" y1="797.5" x2="522.5" y2="797.5" stroke="#505a54" stroke-width="1"/>
+<line x1="372.5" y1="792.5" x2="372.5" y2="802.5" stroke="#505a54" stroke-width="1"/>
+<line x1="522.5" y1="792.5" x2="522.5" y2="802.5" stroke="#505a54" stroke-width="1"/>
+<text x="447.5" y="790.5" font-size="13" font-weight="normal" text-anchor="middle" fill="#253331">600</text>
+<line x1="85" y1="823.5" x2="522.5" y2="823.5" stroke="#505a54" stroke-width="1"/>
+<line x1="85" y1="818.5" x2="85" y2="828.5" stroke="#505a54" stroke-width="1"/>
+<line x1="522.5" y1="818.5" x2="522.5" y2="828.5" stroke="#505a54" stroke-width="1"/>
+<text x="303.75" y="816.5" font-size="13" font-weight="normal" text-anchor="middle" fill="#253331">1750 overall</text>
+<line x1="55" y1="258" x2="55" y2="745.5" stroke="#505a54" stroke-width="1"/>
+<line x1="50" y1="258" x2="60" y2="258" stroke="#505a54" stroke-width="1"/>
+<line x1="50" y1="745.5" x2="60" y2="745.5" stroke="#505a54" stroke-width="1"/>
+<text x="47" y="501.75" transform="rotate(-90 47 501.75)" font-size="13" text-anchor="middle">1950 nominal</text>
+<rect x="700" y="258" width="437.5" height="487.5" fill="#a77b4e" stroke="#645e55" stroke-width="1"/>
+<rect x="705" y="263" width="129.5" height="477.5" fill="#f2eadc" stroke="#645e55" stroke-width="1"/>
+<rect x="840.5" y="263" width="292.0" height="477.5" fill="#f2eadc" stroke="#645e55" stroke-width="1"/>
+<line x1="705" y1="333.0" x2="834.5" y2="333.0" stroke="#9a7d5d" stroke-width="2"/>
+<text x="768.75" y="299.5" font-size="11" font-weight="normal" text-anchor="middle" fill="#253331">Dry reserve</text>
+<line x1="705" y1="408.0" x2="834.5" y2="408.0" stroke="#9a7d5d" stroke-width="2"/>
+<rect x="708" y="340.0" width="87.5" height="63.0" fill="#e0d6c4" stroke="#645e55" stroke-width="1"/>
+<text x="749" y="370.5" font-size="10" font-weight="normal" text-anchor="middle" fill="#253331">Key locker</text>
+<text x="818.5" y="370.5" font-size="9" font-weight="normal" text-anchor="middle" fill="#253331">Dry</text>
+<circle cx="787" cy="378.5" r="2.8" fill="#8c7352"/>
+<line x1="705" y1="495.5" x2="834.5" y2="495.5" stroke="#9a7d5d" stroke-width="2"/>
+<text x="768.75" y="455.75" font-size="11" font-weight="normal" text-anchor="middle" fill="#253331">Daily toiletries</text>
+<line x1="705" y1="533.0" x2="834.5" y2="533.0" stroke="#9a7d5d" stroke-width="2"/>
+<rect x="708" y="499.5" width="121.5" height="29.5" fill="#e5d7bf" stroke="#645e55" stroke-width="1"/>
+<text x="768.75" y="518.25" font-size="11" font-weight="normal" text-anchor="middle" fill="#253331">Grooming tray</text>
+<line x1="705" y1="570.5" x2="834.5" y2="570.5" stroke="#9a7d5d" stroke-width="2"/>
+<rect x="708" y="537.0" width="121.5" height="29.5" fill="#e5d7bf" stroke="#645e55" stroke-width="1"/>
+<text x="768.75" y="555.75" font-size="11" font-weight="normal" text-anchor="middle" fill="#253331">One private drawer</text>
+<line x1="705" y1="608.0" x2="834.5" y2="608.0" stroke="#9a7d5d" stroke-width="2"/>
+<text x="768.75" y="593.25" font-size="11" font-weight="normal" text-anchor="middle" fill="#253331">Adjustable shelf</text>
+<line x1="705" y1="733.0" x2="834.5" y2="733.0" stroke="#9a7d5d" stroke-width="2"/>
+<text x="768.75" y="674.5" font-size="11" font-weight="normal" text-anchor="middle" fill="#253331">Laptop bags</text>
+<line x1="843.5" y1="295.5" x2="1132.5" y2="295.5" stroke="#72767b" stroke-width="4"/>
+<line x1="988.0" y1="263" x2="988.0" y2="295.5" stroke="#72767b" stroke-width="2"/>
+<text x="988.0" y="317.5" font-size="12" font-weight="normal" text-anchor="middle" fill="#253331">One continuous rod at 1800</text>
+<text x="988.0" y="335.5" font-size="12" font-weight="normal" text-anchor="middle" fill="#253331">No central vertical partition</text>
+<rect x="843.5" y="533.0" width="289.0" height="5" fill="#ab8d66" stroke="#80694d" stroke-width="1"/>
+<text x="1126.5" y="525.0" font-size="12" font-weight="normal" text-anchor="end" fill="#253331">850</text>
+<rect x="843.5" y="633.0" width="289.0" height="5" fill="#ab8d66" stroke="#80694d" stroke-width="1"/>
+<text x="1126.5" y="625.0" font-size="12" font-weight="normal" text-anchor="end" fill="#253331">450 proposed</text>
+<line x1="843.5" y1="733.0" x2="1132.5" y2="733.0" stroke="#9a7d5d" stroke-width="2"/>
+<text x="988.0" y="470.5" font-size="15" font-weight="normal" text-anchor="middle" fill="#253331">Hanging clothing</text>
+<text x="988.0" y="583.0" font-size="13" font-weight="normal" text-anchor="middle" fill="#253331">Folded clothing level 1</text>
+<text x="988.0" y="683.0" font-size="13" font-weight="normal" text-anchor="middle" fill="#253331">Folded clothing level 2</text>
+<text x="988.0" y="743.25" font-size="10" font-weight="normal" text-anchor="middle" fill="#253331">50 mm base allowance</text>
+<rect x="696" y="745.5" width="445.5" height="10" fill="#76797b" stroke="#645e55" stroke-width="1"/>
+<line x1="700" y1="797.5" x2="837.5" y2="797.5" stroke="#505a54" stroke-width="1"/>
+<line x1="700" y1="792.5" x2="700" y2="802.5" stroke="#505a54" stroke-width="1"/>
+<line x1="837.5" y1="792.5" x2="837.5" y2="802.5" stroke="#505a54" stroke-width="1"/>
+<text x="768.75" y="790.5" font-size="13" font-weight="normal" text-anchor="middle" fill="#253331">550</text>
+<line x1="837.5" y1="797.5" x2="1137.5" y2="797.5" stroke="#505a54" stroke-width="1"/>
+<line x1="837.5" y1="792.5" x2="837.5" y2="802.5" stroke="#505a54" stroke-width="1"/>
+<line x1="1137.5" y1="792.5" x2="1137.5" y2="802.5" stroke="#505a54" stroke-width="1"/>
+<text x="987.5" y="790.5" font-size="13" font-weight="normal" text-anchor="middle" fill="#253331">1200</text>
+<line x1="700" y1="823.5" x2="1137.5" y2="823.5" stroke="#505a54" stroke-width="1"/>
+<line x1="700" y1="818.5" x2="700" y2="828.5" stroke="#505a54" stroke-width="1"/>
+<line x1="1137.5" y1="818.5" x2="1137.5" y2="828.5" stroke="#505a54" stroke-width="1"/>
+<text x="918.75" y="816.5" font-size="13" font-weight="normal" text-anchor="middle" fill="#253331">1750 overall</text>
+<text x="40" y="858" font-size="13" font-weight="normal" text-anchor="start" fill="#a05c40">Unverified: 450 mm lower board, actual finished door/loft opening sizes, loads, clearances and exact front plane.</text>
+</g></svg>

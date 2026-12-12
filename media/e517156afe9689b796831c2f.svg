@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 777" width="1280" height="777">
+<title>Room P16 photographic review anchors</title>
+<image href="../site/P16.png" width="1280" height="720"/>
+<g fill="none" stroke="#fbba43" stroke-width="3">
+<circle cx="191" cy="121" r="16"/><circle cx="372" cy="242" r="16"/><circle cx="1124" cy="118" r="19"/>
+<circle cx="374" cy="417" r="18"/><circle cx="507" cy="474" r="22"/><circle cx="960" cy="480" r="19"/><circle cx="1268" cy="503" r="18"/>
+</g>
+<g fill="#fbba43" stroke="#222" stroke-width="0.8" font-size="16" font-weight="bold" font-family="sans-serif">
+<text x="145" y="98">1 Round AC sleeve</text><text x="220" y="273">2 Separate small high recess near loft</text>
+<text x="1001" y="84">3 High R service</text><text x="379" y="398">4 L plate</text>
+<text x="457" y="445">5 Desk plate</text><text x="945" y="453">6 TV low plate</text>
+<text x="1107" y="505">7 Entry-side provision</text>
+</g>
+<rect y="720" width="1280" height="57" fill="#304437"/>
+<text x="20" y="755" fill="#faf8f1" font-size="18" font-family="sans-serif">P16 from the entry side | Ring markers identify existing small features | Photography review guide, never artwork</text>
+</svg>

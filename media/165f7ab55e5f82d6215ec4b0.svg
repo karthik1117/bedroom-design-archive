@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="777" viewBox="0 0 1280 777">
+<title>TV01 service positions</title><image href="../site/TV01.png" width="1280" height="720"/>
+<g stroke="#fbba43" stroke-width="3" fill="none"><ellipse cx="337" cy="405" rx="42" ry="24"/><ellipse cx="786" cy="301" rx="42" ry="41"/></g>
+<g font-family="sans-serif" font-size="18" font-weight="bold" fill="#fbba43" stroke="#222" stroke-width=".6"><text x="178" y="377">Original low left recess</text><text x="828" y="274">Original right recess</text></g>
+<rect y="720" width="1280" height="57" fill="#304437"/><text x="20" y="755" fill="#fff" font-family="sans-serif" font-size="18">TV01 | Use these two exact existing service positions | Guide only</text>
+</svg>
