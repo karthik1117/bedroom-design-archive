@@ -1,304 +1,291 @@
 "use strict";
-
-const archive = window.ARCHIVE;
-const get = (id) => document.getElementById(id);
-const filters = ["section", "round", "group", "status"];
-const search = get("search");
-const gallery = get("results");
-const viewer = get("viewer");
-const size = 60;
-const sections = ["Generated designs", "Design boards", "Catalogue artwork", "Reference material", "Research references", "Research sources", "Films"];
-const roundOrder = ["Phase 2 · TV-led refinement", "Phase 2 · round 2 and later", "Phase 2 · round 1 and pilots", "Studio V2 · whole room", "Studio V2 · 120-design catalogue", "November bedroom kit"];
-
-function node(tag, text, className) {
-  const elem = document.createElement(tag);
-  if (text) elem.textContent = text;
-  if (className) elem.className = className;
-  return elem;
-}
-
-function link(label, href) {
-  const elem = node("a", label);
-  elem.href = href;
-  if (/^https?:/i.test(href)) {
-    elem.target = "_blank";
-    elem.rel = "noopener noreferrer";
-  }
-  return elem;
-}
-
-function ordered(values, order) {
-  const position = (value) => {
-    const index = order.indexOf(value);
-    return index === -1 ? order.length : index;
-  };
-  return [...new Set(values.filter(Boolean))].sort((a, b) => position(a) - position(b) || a.localeCompare(b, undefined, {numeric: true}));
-}
-
-function option(value, label = value) {
-  const elem = node("option", label);
-  elem.value = value;
-  return elem;
-}
-
+const {cards, records, stats} = window.ARCHIVE;
+const byId = id => document.getElementById(id);
+const collator = new Intl.Collator("en", {numeric:true, sensitivity:"base"});
+const fields = {area:"Area", theme:"Theme", colour:"Colour family", finish:"Plain or mixed", band:"Independent score", owner:"Owner’s verdict", role:"Selection", collection:"Collection"};
+const bands = ["90+", "80–89", "70–79", "Below 70", "Reviewed without a mark", "Not reviewed"];
+const defaults = {tab:"", view:"all", sort:"score", size:"24", page:"1", q:""};
 const state = {};
-let page = 1;
-let renderedHash;
-let editingSearch = false;
-const records = archive?.records || [];
-const searchable = records.map((r) => [r.title, r.theme, r.job, r.section, r.round, r.group, r.status, r.wave, r.revision, r.credit, r.source, r.detail, r.note]
-  .filter(Boolean).join(" ").toLowerCase());
-
-function galleryHash(number = page) {
-  return "#" + new URLSearchParams({...state, q: search.value, page: String(number)});
+let matches = [], sequence = [], position = 0, comparing = false, timer;
+const chosen = [];
+const nameOf = path => path.split("/").pop();
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text != null) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
 }
-
-function syncFromLocation() {
-  if (location.hash === renderedHash) return;
-  const saved = new URLSearchParams(location.hash.slice(1));
-  for (const key of filters) state[key] = saved.get(key) ?? (key === "section" ? "Generated designs" : "");
-  search.value = saved.get("q") || "";
-  const requestedPage = Number(saved.get("page"));
-  page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  editingSearch = false;
-  update();
+function button(label, click, cls) {
+  const b = el("button",label,cls); b.type = "button"; b.onclick = click; return b;
 }
-
-function options() {
-  let subset = records;
-  for (const key of filters) {
-    const values = ordered(subset.map((r) => r[key]), key === "section" ? sections : key === "round" ? roundOrder : []);
-    const select = get(key);
-    select.replaceChildren(option("", key === "status" ? "Any status" : "All"));
-    if (!values.includes(state[key])) state[key] = "";
-    select.append(...values.map((value) => option(value)));
-    select.value = state[key];
-    if (state[key]) subset = subset.filter((r) => r[key] === state[key]);
-  }
+function external(label, url) {
+  const a = el("a",label); a.href=url;
+  if (/^https?:/.test(url)) { a.target="_blank"; a.rel="noopener noreferrer"; }
+  return a;
 }
-
-function image(src, alt) {
-  const elem = node("img");
-  elem.src = src;
-  elem.alt = alt;
-  elem.decoding = "async";
-  return elem;
+function option(value,label) { const o=el("option",label); o.value=value; return o; }
+function img(src, alt, lazy=false) {
+  const i=el("img"); i.alt=alt; i.decoding="async"; if(lazy)i.loading="lazy"; i.src=src; return i;
 }
-
-function preview(r) {
-  get("viewer-title").textContent = r.title;
-  const body = get("viewer-body");
-  body.replaceChildren();
-  if (r.media === "image" || r.preview) body.append(image(r.preview || r.url, r.title));
-  if (r.media === "video") {
-    const player = node("video");
-    player.src = r.url;
-    player.controls = true;
-    body.append(player);
-  }
-  const info = [r.round, r.group, r.wave, r.revision, r.attempt != null ? "Attempt " + r.attempt : null, r.status].filter(Boolean);
-  body.append(node("p", info.join(" · ")));
-  if (r.detail || r.note) body.append(node("p", r.detail || r.note));
-  if (r.repair) body.append(node("p", "Repair of " + r.repair));
-  body.append(node("p", r.source));
-  if (r.url) body.append(link(r.media === "link" ? "Visit original source" : "Open full gallery file", r.url));
-  if (r.inspection) body.append(node("p", r.inspection));
-  if (r.refs?.length || r.links?.length) {
-    body.append(node("h3", "References for this item"));
-    const list = node("ul");
-    for (const ref of r.refs || []) {
-      const item = node("li");
-      item.append(ref.url ? link(ref.label, ref.url) : node("span", ref.label));
-      list.append(item);
-    }
-    for (const url of r.links || []) {
-      const item = node("li");
-      item.append(link(new URL(url).hostname, url));
-      list.append(item);
-    }
-    body.append(list);
-  }
-  if (r.review?.length) {
-    body.append(node("h3", "Review notes"));
-    const list = node("ul");
-    list.append(...r.review.map((s) => node("li", s)));
-    body.append(list);
-  }
-  if (r.aliases?.length) {
-    const paths = node("details");
-    paths.append(node("summary", "Other saved copies"), ...r.aliases.map((s) => node("p", s)));
-    body.append(paths);
-  }
-  viewer.showModal();
+function mark(a) {
+  if (!a) return "Not reviewed";
+  if (a.score == null) return "Reviewed without a mark";
+  return a.mark+"/"+a.maximum+(a.maximum===100 ? "" : " ("+a.score+"%)");
 }
-
-function makeCard(r) {
-  const card = node("article", "", "card");
-  const visual = node("button", "", "visual");
-  visual.type = "button";
-  visual.setAttribute("aria-label", "Preview " + r.title + (r.attempt != null ? ", attempt " + r.attempt : ""));
-  const thumb = r.thumb || (r.media === "image" ? r.url : "");
-  if (thumb) {
-    const previewImage = image(thumb, "");
-    previewImage.loading = "lazy";
-    visual.append(previewImage);
-  } else {
-    visual.textContent = {video: "Play film", document: "Preview document", link: r.credit || "View source"}[r.media] || "View item";
-  }
-  visual.addEventListener("click", () => preview(r));
-  const copy = node("div", "", "card-copy");
-  const tag = node("span", r.attempt != null ? "Attempt " + String(r.attempt).padStart(2, "0") + " · " + r.status : r.status, "status");
-  tag.dataset.status = r.status;
-  const h = node("h3");
-  const name = node("button", r.title, "heading-link");
-  name.type = "button";
-  name.addEventListener("click", () => preview(r));
-  h.append(name);
-  copy.append(tag, h, node("p", [r.round, r.wave, r.revision].filter(Boolean).join(" · ")));
-  if (r.job || r.credit) copy.append(node("p", r.job || r.credit));
-  card.append(visual, copy);
-  return card;
+const tabNumber = s => Number(/^Round (\d+)$/.exec(s)?.[1] || 0);
+const sortName = (a,b) => collator.compare(a.title,b.title);
+function chronology(tab) {
+  if(tabNumber(tab))return 100+tabNumber(tab);
+  if(tab.startsWith("Phase 2"))return 6;
+  if(tab.startsWith("Studio V2"))return 5;
+  if(tab.startsWith("Wardrobe toolkit"))return 4;
+  if(tab.startsWith("November"))return 3;
+  return tab.includes("superseded")?2:1;
 }
-
-function goToPage(number) {
-  page = number;
-  editingSearch = false;
-  update({recordHistory: true});
-  const heading = get("heading");
-  heading.focus({preventScroll: true});
-  heading.scrollIntoView();
-}
-
-const pagers = [...document.querySelectorAll(".paging")].map((nav) => {
-  nav.append(get("page-controls").content.cloneNode(true));
-  const previous = nav.querySelector("[data-previous]");
-  const next = nav.querySelector("[data-next]");
-  const numbers = nav.querySelector("[data-page-numbers]");
-  const jump = nav.querySelector("select");
-  previous.addEventListener("click", () => goToPage(page - 1));
-  next.addEventListener("click", () => goToPage(page + 1));
-  jump.addEventListener("change", () => goToPage(Number(jump.value)));
-  return {nav, previous, next, numbers, jump};
+const newest = (a,b) => chronology(b.tab)-chronology(a.tab) || sortName(a,b);
+const bestFirst = (a,b) => (b.assessment?.score ?? -1)-(a.assessment?.score ?? -1) || newest(a,b);
+cards.forEach(c => {
+  c.roundNumber=tabNumber(c.tab);
+  const score=c.assessment?.score;
+  c.band=bands[score==null ? (c.assessment ? 4 : 5) : score>=90 ? 0 : score>=80 ? 1 : score>=70 ? 2 : 3];
+  c.colour=c.families?.length ? c.families : ["Unspecified"];
+  c.role=c.role || "Unmarked";
+  c.collection=[...new Set(c.members.map(i=>records[i].section))];
+  c.text=[c.job,c.title,c.area,c.theme,c.tab,c.notes,c.summary,c.structure,c.quote,c.colour.join(" "),
+    ...c.members.map(i=>records[i].source+" "+records[i].title)].join(" ").toLowerCase();
 });
-
-function updatePagination(pages) {
-  const shown = [...new Set([1, page - 2, page - 1, page, page + 1, page + 2, pages])]
-    .filter((number) => number >= 1 && number <= pages)
-    .sort((a, b) => a - b);
-  for (const {nav, previous, next, numbers, jump} of pagers) {
-    nav.hidden = pages < 2;
-    previous.disabled = page === 1;
-    next.disabled = page === pages;
-    if (jump.options.length !== pages) {
-      jump.replaceChildren(...Array.from({length: pages}, (_, index) => option(index + 1, "Page " + (index + 1))));
-    }
-    jump.value = page;
-    numbers.replaceChildren();
-    for (const [index, number] of shown.entries()) {
-      if (index && number > shown[index - 1] + 1) {
-        const gap = node("span", "…", "page-gap");
-        gap.setAttribute("aria-hidden", "true");
-        numbers.append(gap);
-      }
-      if (number === page) {
-        const current = node("span", String(number), "page-number");
-        current.setAttribute("aria-current", "page");
-        current.setAttribute("aria-label", "Page " + number);
-        numbers.append(current);
-        continue;
-      }
-      const anchor = link(String(number), galleryHash(number));
-      anchor.className = "page-number";
-      anchor.setAttribute("aria-label", "Page " + number);
-      anchor.addEventListener("click", (event) => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        goToPage(number);
-      });
-      numbers.append(anchor);
+const bestSet=new Set();
+const areas=[...new Set(cards.map(c=>c.area))].sort(collator.compare);
+for (const area of areas) {
+  const ranked=cards.filter(c=>c.design && c.area===area && c.assessment?.score!=null).sort(bestFirst);
+  ranked.slice(0,3).forEach(c=>bestSet.add(c));
+}
+cards.filter(c=>c.role!=="Unmarked").forEach(c=>bestSet.add(c));
+const dimensions=["tab",...Object.keys(fields)];
+const values=(c,k)=>Array.isArray(c[k])?c[k]:[c[k]];
+const choices=Object.fromEntries(dimensions.map(k=>[k,[...new Set(cards.flatMap(c=>values(c,k)))].sort(collator.compare)]));
+choices.tab.sort((a,b)=>chronology(b)-chronology(a)||collator.compare(a,b));
+choices.band=bands;
+function hash() {
+  const p=new URLSearchParams();
+  for(const k of Object.keys(state)) if(state[k] && String(state[k])!==defaults[k]) p.set(k,state[k]);
+  return p.size ? "#"+p : "";
+}
+function change(update, page=false, replace=false) {
+  clearTimeout(timer);
+  Object.assign(state, update);
+  if (!page) state.page="1";
+  render();
+  const target=location.pathname+location.search+hash();
+  if(location.hash!==hash()) history[replace?"replaceState":"pushState"](null,"",target);
+}
+function restore() {
+  clearTimeout(timer);
+  const p=new URLSearchParams(location.hash.slice(1));
+  if(["section","round","group","status"].some(k=>p.has(k))) {
+    location.replace("collections.html"+location.hash); return;
+  }
+  Object.assign(state,defaults);
+  for(const k of dimensions) state[k]=choices[k].includes(p.get(k))?p.get(k):"";
+  for(const [k,allowed] of Object.entries({view:["all","best"],sort:["score","new","name"],size:["24","48","96"]})) {
+    if(allowed.includes(p.get(k)))state[k]=p.get(k);
+  }
+  state.q=p.get("q")||"";state.page=String(Math.max(1,parseInt(p.get("page"),10)||1));
+  byId("q").value=state.q;render();
+}
+function controls() {
+  for(const [key,label] of Object.entries(fields)) {
+    const l=el("label",label), s=el("select");s.id=key;
+    s.onchange=()=>change({[key]:s.value});l.append(s);byId("filters").append(l);
+  }
+  for(const key of ["sort","size"])byId(key).onchange=e=>change({[key]:e.target.value});
+  byId("q").oninput=e=>{clearTimeout(timer);const q=e.target.value;timer=setTimeout(()=>change({q}),170)};
+  byId("reset").onclick=()=>{byId("q").value="";change({...defaults,...Object.fromEntries(dimensions.map(k=>[k,""]))})};
+  byId("best").onclick=()=>change({view:"best"});byId("browse").onclick=()=>change({view:"all"});
+  byId("compare").onclick=showPair;
+}
+function facets() {
+  const counts=Object.fromEntries(dimensions.map(k=>[k,new Map()]));
+  const totals=Object.fromEntries(dimensions.map(k=>[k,0]));
+  const tokens=state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  matches=[];
+  for (const c of (state.view==="best"?bestSet:cards)) {
+    if(!tokens.every(t=>c.text.includes(t)))continue;
+    const failed=dimensions.filter(k=>state[k]&&!values(c,k).includes(state[k]));
+    if(!failed.length)matches.push(c);
+    for(const k of failed.length>1 ? [] : failed.length ? failed : dimensions) {
+      totals[k]++;
+      for(const v of values(c,k))counts[k].set(v,(counts[k].get(v)||0)+1);
     }
   }
-}
-
-function update({recordHistory = false} = {}) {
-  options();
-  const tokens = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const matches = records.filter((r, index) =>
-    filters.every((key) => !state[key] || r[key] === state[key]) &&
-    tokens.every((token) => searchable[index].includes(token)));
-  matches.sort((a, b) => {
-    const position = (value) => roundOrder.includes(value) ? roundOrder.indexOf(value) : roundOrder.length;
-    return position(a.round) - position(b.round) || a.round.localeCompare(b.round, undefined, {numeric: true}) ||
-      a.group.localeCompare(b.group, undefined, {numeric: true}) ||
-      (a.job || a.title).localeCompare(b.job || b.title, undefined, {numeric: true}) ||
-      (a.attempt || 0) - (b.attempt || 0);
-  });
-  const pages = Math.max(1, Math.ceil(matches.length / size));
-  page = Math.max(1, Math.min(page, pages));
-  gallery.replaceChildren(...matches.slice((page - 1) * size, page * size).map(makeCard));
-  if (!matches.length) gallery.append(node("p", "No files match these filters."));
-  get("heading").textContent = state.section || "All collections";
-  get("count").textContent = matches.length.toLocaleString() + " matches" +
-    (pages > 1 ? " · Page " + page + " of " + pages : "");
-  updatePagination(pages);
-  renderedHash = galleryHash();
-  if (renderedHash !== location.hash) {
-    if (recordHistory) history.pushState(null, "", renderedHash);
-    else history.replaceState(null, "", renderedHash);
+  for(const k of Object.keys(fields)) {
+    const s=byId(k);
+    s.replaceChildren(option("","All ("+totals[k]+")"),...choices[k].map(v=>{
+      const count=counts[k].get(v)||0;
+      const o=option(v,v+" ("+count+")");o.disabled=!count && state[k]!==v;return o;
+    }));s.value=state[k];
   }
-}
-
-if (archive) {
-  const info = [
-    [archive.stats.visualEntries, "saved visual entries"],
-    [archive.stats.uniqueMedia, "unique visual files"],
-    [archive.stats.referenceEntries, "research catalogue entries"],
-  ];
-  get("overview").replaceChildren(...info.map(([n, label]) => {
-    const line = node("span");
-    line.append(node("strong", n.toLocaleString()), " " + label);
-    return line;
+  byId("filter-summary").textContent="Filters"+(Object.keys(fields).some(k=>state[k])?" · "+Object.keys(fields).filter(k=>state[k]).length+" active":"");
+  byId("tabs").replaceChildren(...["",...choices.tab].map(v=>{
+    const n=v?(counts.tab.get(v)||0):totals.tab;
+    const b=button((v||"All")+" ("+n+")",()=>change({tab:v}));
+    b.disabled=!n && state.tab!==v;
+    if(state.tab===v)b.setAttribute("aria-current","page");
+    return b;
   }));
 }
-for (const [i, key] of filters.entries()) {
-  get(key).addEventListener("change", () => {
-    state[key] = get(key).value;
-    for (const other of filters.slice(i + 1)) state[other] = "";
-    page = 1;
-    editingSearch = false;
-    update({recordHistory: true});
+function pager(nav, pages) {
+  const jump=n=>{change({page:String(n)},true);byId("heading").focus();byId("heading").scrollIntoView()};
+  const p=Number(state.page);
+  const prev=button("Previous",()=>jump(p-1));prev.disabled=p===1;
+  const next=button("Next",()=>jump(p+1));next.disabled=p===pages;
+  const nums=el("span",null,"page-numbers");
+  const indexes=[...new Set([1,p-1,p,p+1,pages])].filter(n=>n>=1&&n<=pages).sort((a,b)=>a-b);
+  indexes.forEach((n,i)=>{
+    if(i&&n>indexes[i-1]+1)nums.append("…");
+    const b=button(String(n),()=>jump(n),"page-number");if(n===p)b.setAttribute("aria-current","page");nums.append(b);
   });
+  const form=el("form",null,"page-jump"),label=el("label","Go to page "),input=el("input");
+  input.type="number";input.min="1";input.max=String(pages);input.value=String(p);input.required=true;
+  label.append(input);form.append(label,el("button","Go"));form.onsubmit=e=>{e.preventDefault();jump(Number(input.value))};
+  nav.hidden=pages<2;nav.replaceChildren(prev,nums,next,form);
 }
-search.addEventListener("input", () => {
-  page = 1;
-  update({recordHistory: !editingSearch});
-  editingSearch = true;
-});
-search.addEventListener("blur", () => { editingSearch = false; });
-window.addEventListener("popstate", syncFromLocation);
-window.addEventListener("hashchange", syncFromLocation);
-get("close").addEventListener("click", () => viewer.close());
-viewer.addEventListener("click", (event) => { if (event.target === viewer) viewer.close(); });
-viewer.addEventListener("close", () => get("viewer-body").replaceChildren());
-const zipIndex = get("zip-index");
-zipIndex.hidden = !archive?.archives.length;
-zipIndex.addEventListener("toggle", () => {
-  const list = get("archives");
-  if (!zipIndex.open || list.children.length) return;
-  for (const pack of archive.archives) {
-    const entry = node("details");
-    entry.append(node("summary", pack.name + " · " + Object.keys(pack.members).length + " visual files"));
-    entry.addEventListener("toggle", () => {
-      if (!entry.open || entry.querySelector("ul")) return;
-      const files = node("ul");
-      for (const [label, url] of Object.entries(pack.members)) {
-        const item = node("li");
-        item.append(link(label, url));
-        files.append(item);
-      }
-      entry.append(files);
-    });
-    list.append(entry);
+function cardElement(c) {
+  const r=records[c.hero], article=el("article",null,"card");
+  const open=()=>showEntry(c.hero);
+  const visual=button("",open,"visual");visual.setAttribute("aria-label","Open "+c.title);
+  const src=r.thumb || (r.media==="image"?r.url:r.preview);
+  visual.append(src?img(src,c.title,true):el("span",r.media==="link"?"Research source":r.media==="note"?"Design notes":r.media));
+  const copy=el("div",null,"card-copy");
+  copy.append(el("span",c.tab+" · "+c.area,"tag"));
+  const h=el("h3");h.append(button(c.title,open,"heading-link"));copy.append(h);
+  if(c.design)copy.append(el("span",mark(c.assessment),"score"));
+  if(c.assessment)copy.append(el("p",c.assessment.verdict));
+  if(c.role!=="Unmarked")copy.append(el("strong"," · "+c.role,"tag"));
+  if(c.owner!=="No recorded verdict")copy.append(el("p",c.owner));
+  if(c.design)copy.append(el("p",[c.job,c.theme!==c.title?c.theme:"",c.colours.join(", ")].filter(Boolean).join(" · ")));
+  if(c.members.length>1)copy.append(el("p",c.members.length+" saved files"));
+  article.append(visual,copy);return article;
+}
+function render() {
+  facets();
+  const cmp=state.sort==="name"?sortName:state.sort==="new"?newest:bestFirst;
+  matches.sort((a,b)=>(state.view==="best"?collator.compare(a.area,b.area):0)||cmp(a,b));
+  sequence=matches.flatMap(c=>c.members.map(i=>({c,i})));
+  const pages=Math.max(1,Math.ceil(matches.length/Number(state.size)));
+  state.page=String(Math.min(pages,Number(state.page)));
+  byId("sort").value=state.sort;byId("size").value=state.size;
+  byId("best").setAttribute("aria-pressed",state.view==="best");byId("browse").setAttribute("aria-pressed",state.view!=="best");
+  byId("best-note").hidden=state.view!=="best";
+  byId("heading").textContent=state.view==="best"?"Best so far":state.tab||"All work";
+  byId("count").textContent=matches.length.toLocaleString()+" cards · Page "+state.page+" of "+pages;
+  const start=(Number(state.page)-1)*Number(state.size);const nodes=[];
+  let area="";
+  for(const c of matches.slice(start,start+Number(state.size))) {
+    if(state.view==="best" && area!==c.area){area=c.area;nodes.push(el("h3",area,"area-heading"))}
+    nodes.push(cardElement(c));
   }
+  byId("results").replaceChildren(...(nodes.length?nodes:[el("p","No matches. Reset the filters to browse all work.")]));
+  document.querySelectorAll(".paging").forEach(nav=>pager(nav,pages));
+}
+const dialog=byId("viewer"),body=byId("viewer-body");
+function disclose(title,content,open=false) {
+  const d=el("details");d.open=open;d.append(el("summary",title),content);return d;
+}
+function reviewNode(a) {
+  const block=el("div");block.append(el("p",mark(a)+(a?" · "+a.scope+" · "+a.verdict:"")));
+  if(a){const ul=el("ul");ul.append(...a.faults.map(s=>el("li",s)));block.append(ul,el("small",a.source))}
+  return block;
+}
+function compareStatus(){
+  const b=byId("compare");b.textContent="Compare images ("+chosen.length+"/2)";b.disabled=chosen.length!==2;
+}
+function toggle(i) {
+  const at=chosen.indexOf(i);
+  if(at!==-1)chosen.splice(at,1);
+  else if(chosen.length<2)chosen.push(i);
+  compareStatus();showEntry(i);
+}
+function figure(r,label) {
+  const f=el("figure");f.append(img(r.preview||r.url,label),el("figcaption",label));return f;
+}
+function showPair() {
+  if(chosen.length!==2)return;
+  comparing=true;byId("viewer-title").textContent="Compare images";
+  const pair=el("div",null,"pair");
+  for(const i of chosen) {
+    const c=cards.find(x=>x.members.includes(i)),r=records[i],col=el("div");
+    col.append(figure(r,c.title+" · "+nameOf(r.source)),external("Open full image",r.preview||r.url),reviewNode(r.assessment));
+    col.append(button("Remove image",()=>{chosen.splice(chosen.indexOf(i),1);compareStatus();dialog.close()}));pair.append(col);
+  }
+  body.replaceChildren(pair);if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+}
+function step(delta) {
+  const n=position+delta;if(n>=0&&n<sequence.length)showEntry(sequence[n].i);
+}
+function showEntry(i) {
+  position=sequence.findIndex(x=>x.i===i);if(position<0)return;
+  comparing=false;
+  const {c}=sequence[position],r=records[i];
+  byId("viewer-title").textContent=c.title;
+  const actions=el("div",null,"actions");
+  const prev=button("Previous file",()=>step(-1)),next=button("Next file",()=>step(1));
+  prev.disabled=position===0;next.disabled=position===sequence.length-1;actions.append(prev,next);
+  if(r.media==="image"||r.preview){
+    const b=button(chosen.includes(i)?"Remove from comparison":"Select for comparison",()=>toggle(i));
+    b.disabled=chosen.length===2&&!chosen.includes(i);actions.append(b);
+  }
+  if(chosen.length===2)actions.append(button("Compare both",showPair));
+  body.replaceChildren(actions);
+  if(c.members.length>1) {
+    const l=el("label","Files in this design "),s=el("select");s.id="member";
+    for(const j of c.members){const m=records[j];s.append(option(j,nameOf(m.source)+" · "+(m.assessment?mark(m.assessment):m.status)))}
+    s.value=String(i);s.onchange=()=>showEntry(Number(s.value));l.append(s);body.append(l);
+  }
+  if(r.media==="image"||r.preview)body.append(figure(r,nameOf(r.source)));
+  if(r.media==="video"){const v=el("video");v.controls=true;v.src=r.url;body.append(v)}
+  if(r.url)body.append(external(r.media==="link"?"Visit research source":"Open full file",r.url));
+  body.append(el("p",[c.job,c.tab,c.area,c.theme,c.colours.join(", "),c.finish!=="Unspecified"?c.finish:""].filter(Boolean).join(" · ")));
+  if(c.role!=="Unmarked"||c.quote)body.append(el("p",[c.role!=="Unmarked"?c.role:"",c.owner!=="No recorded verdict"?c.owner:"",c.quote?"“"+c.quote+"”":""].filter(Boolean).join(" · ")));
+  if(c.summary||c.structure)body.append(el("p",[c.summary,c.structure].filter(Boolean).join(" · ")));
+  if(c.best && Object.keys(c.best).length)body.append(el("p","Selected views · "+Object.entries(c.best).map(([v,n])=>v+" — "+n).join(" · ")));
+  if(c.design)body.append(disclose("Review of this file",reviewNode(r.assessment),true));
+  if(r.status && !["Unreviewed","Source"].includes(r.status) && r.status!==r.assessment?.verdict)body.append(el("p","Archive status · "+r.status));
+  if(c.conceptReview)body.append(disclose("Review of the design as a whole",reviewNode(c.conceptReview),true));
+  if(c.themeRank)body.append(disclose("Theme ranking",el("p",c.themeRank.theme+" · "+c.themeRank.mark+"/100 · "+c.themeRank.scope+". "+c.themeRank.limitation)));
+  if(c.proposal)body.append(disclose("Theme proposal review",el("p","Council marks: "+c.proposal.marks.join(" / ")+" out of 100. "+c.proposal.decision+". "+c.proposal.reason)));
+  if(c.notes){
+    const block=el("div",null,"note");let offset=0;
+    for(const match of c.notes.matchAll(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g)){
+      block.append(c.notes.slice(offset,match.index),external(match[1],match[2]));offset=match.index+match[0].length;
+    }
+    block.append(c.notes.slice(offset));body.append(disclose("Design notes",block,r.media==="note"));
+  }
+  if(r.attemptFaults) {
+    const notes=Array.isArray(r.attemptFaults)?r.attemptFaults:[r.attemptFaults],ul=el("ul");
+    for(const note of notes)ul.append(el("li",typeof note==="string"?note:JSON.stringify(note)));
+    body.append(disclose("Faults recorded during generation",ul));
+  }
+  if(r.detail||r.note)body.append(el("p",r.detail||r.note));
+  const refs=el("ul");
+  for(const x of r.refs||[]){const li=el("li");li.append(x.url?external(x.label,x.url):el("span",x.label));refs.append(li)}
+  for(const url of r.links||[]){const li=el("li");li.append(external(url,url));refs.append(li)}
+  if(refs.children.length)body.append(disclose("Sources and references",refs));
+  body.append(el("p",r.source));
+  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+}
+byId("close").onclick=()=>dialog.close();
+dialog.addEventListener("close",()=>body.replaceChildren());
+dialog.addEventListener("keydown",e=>{
+  if(comparing||["SELECT","INPUT"].includes(e.target.tagName))return;
+  if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();step(e.key==="ArrowLeft"?-1:1)}
 });
-syncFromLocation();
+let touch;
+body.addEventListener("touchstart",e=>{touch=[e.changedTouches[0].clientX,e.changedTouches[0].clientY]}, {passive:true});
+body.addEventListener("touchend",e=>{
+  if(!touch||comparing)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>1.4*Math.abs(dy))step(dx<0?1:-1);
+},{passive:true});
+byId("overview").textContent=cards.filter(c=>c.design).length.toLocaleString()+" designs · "+stats.visualEntries.toLocaleString()+" saved files · "+stats.referenceEntries.toLocaleString()+" research entries";
+byId("filter-panel").open=window.innerWidth>680;
+controls();window.addEventListener("hashchange",restore);window.addEventListener("popstate",restore);restore();

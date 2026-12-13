@@ -96,3 +96,32 @@ dialog::backdrop { background: #122118c9; }
   .card-copy h3 { font-size: .88rem; }
   .card-copy p { font-size: .75rem; }
 }
+
+#tabs { display:flex; gap:.45rem; overflow:auto; padding:1.15rem 0 .75rem; scrollbar-width:thin; }
+#tabs button, .viewbar button, .actions button, .paging button, .dialog-bar button {
+  min-height:42px; padding:.45rem .78rem; border:1px solid var(--line); background:var(--card); border-radius:.35rem;
+}
+#tabs button { white-space:nowrap; }
+button[aria-pressed="true"], #tabs button[aria-current="page"] { background:var(--accent); color:white; }
+.viewbar, .actions { display:flex; align-items:end; flex-wrap:wrap; gap:.5rem; margin-block:.6rem; }
+.viewbar select {display:block; margin-top:.2rem}
+.viewbar label {min-width:7rem}
+#compare {margin-left:auto}
+.filters select {min-width:0}
+.score {font-weight:650;color:#254b37}
+.tag {font-size:.75rem;color:#654519}
+.note {white-space:pre-wrap;overflow-wrap:anywhere}
+#viewer-body select {max-width:100%}
+#viewer-body figure {margin:.5rem 0}
+#viewer-body figure img {display:block;width:100%;height:min(58vh,620px);object-fit:contain;background:var(--detail);touch-action:pan-y}
+#viewer-body figcaption {overflow-wrap:anywhere;font-size:.85rem}
+.pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#viewer-body .pair img {height:auto;aspect-ratio:4/3}
+.grid .area-heading {grid-column:1/-1;margin:.7em 0 0}
+.page-jump input {width:5rem}
+#viewer-body details {border-top:1px solid var(--line);padding:.65rem 0}
+#viewer-body summary {cursor:pointer;font-weight:600}
+[hidden] {display:none!important}
+@media(max-width:600px){.wrap{width:calc(100% - 1.4rem)}.filters label{min-width:0}.viewbar{align-items:center}#compare{margin-left:0}.page-number{min-width:2rem}.dialog-bar{padding:.6rem}#viewer-body{padding:.6rem}}
+
+#filter-panel summary {cursor:pointer;font-weight:650;padding:.65rem 0}

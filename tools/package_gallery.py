@@ -9,10 +9,10 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 def gallery_members(gallery):
     inventory = json.loads((gallery / "inventory.json").read_text(encoding="utf-8"))
-    pages = ("index.html", "gallery.css", "gallery.js", "archive-data.js", "inventory.json", "README.md")
+    pages = ("index.html", "collections.html", "collections.js", "gallery.css", "gallery.js", "archive-data.js", "inventory.json", "README.md")
     assets = set()
     for record in inventory["records"]:
-        if record["media"] != "link":
+        if record["media"] not in {"link","note"}:
             assets.add(record["url"])
         assets.update(record[key] for key in ("thumb", "preview") if record.get(key))
         assets.update(ref["url"] for ref in record.get("refs", []) if ref.get("url"))

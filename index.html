@@ -1,65 +1,35 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Bedroom design renders, individual attempts, room studies and reference sources organized by round.">
-  <meta name="robots" content="noindex,nofollow">
-  <title>Bedroom Design Archive</title>
-  <link rel="stylesheet" href="gallery.css?v=offline-gallery">
-  <script src="archive-data.js?v=round-5-verified" defer></script>
-  <script src="gallery.js?v=offline-gallery" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="Bedroom designs by round, room area, palette and independent review.">
+<title>Bedroom Design Archive</title>
+<link rel="stylesheet" href="gallery.css">
+<script src="archive-data.js?v=66fbe0ed6713" defer></script><script src="gallery.js" defer></script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="wrap">
-      <div class="topline">
-        <span>Bedroom design studio</span>
-        <div class="downloads">
-          <a class="download-gallery" href="https://github.com/karthik1117/bedroom-design-archive/archive/refs/heads/main.zip">Download full gallery ZIP</a>
-          <a href="inventory.json" download="bedroom-design-inventory.json">Inventory JSON</a>
-        </div>
-      </div>
-      <h1>Bedroom design archive</h1>
-      <p class="lede">Browse every saved design attempt, earlier layouts, and the references that informed them.</p>
-      <p class="download-note">The ZIP includes the gallery images and saved references. Extract it and open <code>index.html</code> to browse offline.</p>
-      <div id="overview" class="overview" aria-label="Archive totals"></div>
-    </div>
-  </header>
-  <main class="wrap">
-    <section class="toolbar" aria-label="Gallery filters">
-      <label class="search">Search designs and sources <input id="search" type="search" placeholder="Try Olive Grove, T17, or window seat"></label>
-      <div class="filters">
-        <label>Collection <select id="section"></select></label>
-        <label>Round and workspace <select id="round"></select></label>
-        <label>Theme or grouping <select id="group"></select></label>
-        <label>Review status <select id="status"></select></label>
-      </div>
-    </section>
-    <div class="results-heading">
-      <h2 id="heading" tabindex="-1">Design gallery</h2><p id="count" aria-live="polite"></p>
-    </div>
-    <nav class="paging" aria-label="Gallery pages above results" hidden></nav>
-    <section id="results" class="grid" aria-labelledby="heading"></section>
-    <nav class="paging" aria-label="Gallery pages below results" hidden></nav>
-    <template id="page-controls">
-      <div class="page-links">
-        <button data-previous type="button">Previous</button>
-        <span data-page-numbers class="page-numbers"></span>
-        <button data-next type="button">Next</button>
-      </div>
-      <label class="page-jump">Go to page <select></select></label>
-    </template>
-    <details id="zip-index">
-      <summary>Files indexed from the original ZIP archives</summary>
-      <div id="archives"></div>
-    </details>
-  </main>
-  <footer class="wrap"><p>Review labels apply to the saved visual, with dimensions and installation clearances checked separately on site.</p></footer>
-  <dialog id="viewer" aria-labelledby="viewer-title">
-    <div class="dialog-bar"><h2 id="viewer-title"></h2><button id="close" type="button" aria-label="Close preview">×</button></div>
-    <div id="viewer-body"></div>
-  </dialog>
-  <noscript><p>Enable JavaScript to browse the gallery. <a href="inventory.json" download="bedroom-design-inventory.json">The complete inventory</a> also lists the assets.</p></noscript>
-</body>
-</html>
+<header class="masthead"><div class="wrap">
+<div class="topline"><span>Interior design studio</span><div class="downloads">
+<a href="collections.html">Original collections</a><a href="inventory.json" download>Inventory JSON</a>
+<a class="download-gallery" href="https://github.com/karthik1117/bedroom-design-archive/archive/refs/heads/main.zip">Download offline gallery</a>
+</div></div>
+<h1>Bedroom design archive</h1>
+<p class="lede">Explore the room by wall, finish and round. Open a design to see its attempts and the reviewer’s notes.</p>
+<div id="overview" class="overview"></div></div></header>
+<main class="wrap">
+<nav id="tabs" aria-label="Design rounds"></nav>
+<div class="viewbar"><button id="browse">All work</button><button id="best">Best so far</button><button id="compare" disabled>Compare images (0/2)</button></div>
+<section class="toolbar" aria-label="Gallery filters">
+<label class="search">Search the archive<input type="search" id="q" placeholder="Design name, concept ID, finish or source"></label>
+<details id="filter-panel"><summary id="filter-summary">Filters</summary><div class="filters" id="filters"></div></details>
+<div class="viewbar"><label>Sort by<select id="sort"><option value="score">Best score first</option><option value="new">Newest round first</option><option value="name">Name A–Z</option></select></label>
+<label>Cards per page<select id="size"><option>24</option><option>48</option><option>96</option></select></label><button id="reset">Reset filters</button></div>
+</section>
+<div class="results-heading"><h2 id="heading" tabindex="-1">All work</h2><p id="count" aria-live="polite"></p></div>
+<p id="best-note" hidden>The three highest-scoring designs in each area, plus the current lead and alternate. Earlier 60-point marks are converted to percentages for sorting.</p>
+<nav class="paging" aria-label="Pages above results"></nav><section id="results" class="grid" aria-labelledby="heading"></section><nav class="paging" aria-label="Pages below results"></nav>
+</main>
+<footer class="wrap"><p>For offline browsing, extract the full ZIP and open index.html. External research links need an internet connection.</p></footer>
+<dialog id="viewer" aria-labelledby="viewer-title"><div class="dialog-bar"><h2 id="viewer-title"></h2><button id="close" aria-label="Close viewer">Close</button></div><div id="viewer-body"></div></dialog>
+<noscript>Enable JavaScript to browse the gallery, or download the inventory above.</noscript>
+</body></html>

@@ -1,9 +1,9 @@
 # Bedroom Design Archive
 
-Use **Download full gallery ZIP** on the [gallery site](https://karthik1117.github.io/bedroom-design-archive/) to save the images, videos, saved references, and offline gallery. Extract the ZIP and open `index.html` in a browser. Internet access is needed only for external reference links. **Inventory JSON** downloads the catalogue data.
+Browse the [bedroom design gallery](https://karthik1117.github.io/bedroom-design-archive/) by round, room area, theme, colour, finish and owner feedback. Open any card for the saved files, design notes and independent reviews. **Best so far** shows the three highest marked designs in each area and the current selections. Use **Select for comparison** on two images to see them side by side.
 
-Filter by collection, round, theme, and review verdict. Use the numbered links or **Go to page** above or below the results. The page and filters are saved in the URL for sharing and browser Back and Forward navigation.
+A design’s mark is the best recorded review of its attempts or its overall concept review. The viewer identifies the scope. For earlier 60-point rubrics the displayed percentage is the original mark divided by 60. Owner preferences are shown separately. **Original collections** preserves the earlier file-by-file catalogue and ZIP member index.
 
-Each attempt keeps its source name. Exact duplicate media share a gallery asset. Original project files are stored in the source workspaces. Gallery images are optimized copies. Original videos and drawings are included as gallery files where they were present.
+**Download offline gallery** downloads the full repository ZIP. Extract it and open `index.html`. External research URLs need an internet connection. The public raster images are optimized WebP copies at their original pixel dimensions, with smaller thumbnails for browsing. Exact duplicate images share a media file.
 
-The archive also includes reference catalogues with source URLs and local research images where available. Review labels are visual review outcomes, with installation and clearances checked separately on site.
+The [publishing guide](tools/PUBLISH.md) documents rebuilding, verifying and publishing a new round.

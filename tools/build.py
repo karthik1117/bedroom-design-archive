@@ -6,23 +6,23 @@ import io
 import json
 import os
 import re
-import shutil
 import zipfile
 import zlib
-from collections import Counter, defaultdict
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
 
 from PIL import Image, ImageOps
+from catalogue import build_cards, public, source_coverage, summary
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--raw", type=Path)
+parser.add_argument("--sources", type=Path, default=Path(__file__).resolve().parents[2])
+parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parents[1])
 args = parser.parse_args()
-output = Path(__file__).resolve().parent.parent
-home = output.parent
+output = args.output.resolve()
+home = args.sources.resolve()
 studio = home / "Bedroom_Design_Studio_V2"
-user_home = Path.home()
 root_info = {
     "Bedroom_Design_Studio_V2": "Studio V2",
     "Bedroom_Studio_Kit": "Wardrobe toolkit",
@@ -40,11 +40,8 @@ by_relative = {}
 by_basename = defaultdict(list)
 by_crc = {}
 archives = []
-raw_names = set()
-raw_files = set()
 review_index = {}
 reference_catalogs = []
-skips = []
 
 
 def load_json(path):
@@ -56,12 +53,12 @@ def load_json(path):
 
 queues = {}
 for name in ("GENERATION_QUEUE.json", "phase2/GENERATION_QUEUE.json"):
-    for row in load_json(studio / name)["jobs"]:
+    for row in load_json(studio / name).get("jobs", []):
         identifier = row.get("job_id", row.get("id"))
         queues[identifier] = row
 
-r1_themes = {t["id"]: t["name"] for t in load_json(studio / "THEME_LIBRARY.json")["themes"]}
-r2_themes = {t["id"]: t for t in load_json(studio / "phase2/THEME_LIBRARY_PHASE2_R2.json")["themes"]}
+r1_themes = {t["id"]: t["name"] for t in load_json(studio / "THEME_LIBRARY.json").get("themes", [])}
+r2_themes = {t["id"]: t for t in load_json(studio / "phase2/THEME_LIBRARY_PHASE2_R2.json").get("themes", [])}
 for prefix in (studio, studio / "phase2"):
     for path in (prefix / "reviews").glob("*-attempt-*.json"):
         row = load_json(path)
@@ -101,16 +98,23 @@ def convert(digest, asset, payload, suffix):
     dest = output / asset["url"]
     preview = output / asset["thumb"] if asset["thumb"] else None
     if preview:
-        if not dest.exists() or not preview.exists():
-            with Image.open(io.BytesIO(payload)) as image:
-                image.draft("RGB", (1450, 1450))
-                image = ImageOps.exif_transpose(image)
-                image.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
+        with Image.open(io.BytesIO(payload)) as source:
+            orientation = source.getexif().get(274, 1)
+            native_size = source.size[::-1] if orientation in (5, 6, 7, 8) else source.size
+            needs_full = True
+            if dest.exists():
+                with Image.open(dest) as cached:
+                    needs_full = cached.size != native_size or bool(cached.getexif() or cached.info.get("xmp"))
+            if needs_full or not preview.exists():
+                image = ImageOps.exif_transpose(source)
                 image = image.convert("RGBA" if "A" in image.getbands() else "RGB")
-                if not dest.exists():
-                    image.save(dest, "WEBP", quality=78, method=1)
-                image.thumbnail((440, 380), Image.Resampling.LANCZOS)
+                image.info.clear()
+                if needs_full:
+                    staged = dest.with_suffix(".partial")
+                    image.save(staged, "WEBP", quality=75, method=1)
+                    staged.replace(dest)
                 if not preview.exists():
+                    image.thumbnail((440, 380), Image.Resampling.LANCZOS)
                     image.save(preview, "WEBP", quality=67, method=1)
     elif not dest.exists():
         dest.write_bytes(payload)
@@ -130,10 +134,6 @@ def rel_safe(value):
     try:
         return p.relative_to(home).as_posix()
     except ValueError:
-        if ".t3" in p.parts and "attachments" in p.parts:
-            return f"Chat attachments/{p.name}"
-        if "generated_images" in p.parts:
-            return f"ImageGen originals/{p.parent.name}/{p.name}"
         return p.name
 
 
@@ -147,9 +147,14 @@ def phase2_group(parts, row):
     if parts[1] in {"theme_cards", "theme_cards_r2", "options_r3", "drawings", "jobs"}:
         group = {"theme_cards": "Round 1 · theme cards", "theme_cards_r2": "Round 2 · 35 theme cards", "options_r3": "Round 3 · layout options", "drawings": "Technical drawings", "jobs": "Perspective guides"}
         return "Design boards", "Phase 2 · design development", group[parts[1]]
+    if parts[1] == "renders" and stage.endswith("_matrix"):
+        return "Design boards", "Phase 2 · colour studies", "Colour charts"
     if parts[1] == "renders" and stage == "contact_sheets":
         return "Design boards", "Phase 2 · reviews", "Contact sheets"
     job = row.get("job", "")
+    later = re.match(r"R(\d+)-", job)
+    if later and int(later[1]) >= 6:
+        return "Generated designs", f"Phase 2 · round {later[1]}", row.get("theme") or job
     if job.startswith("R5-"):
         return "Generated designs", "Phase 2 · TV-led refinement", row.get("theme") or "Round 5 studies"
     if job.startswith("R2-"):
@@ -159,7 +164,7 @@ def phase2_group(parts, row):
 
 def classify(root, parts, row):
     if root == "Bedroom_Design_Studio_V2":
-        if parts[0] == "phase2":
+        if parts[0] == "phase2" and len(parts) > 2:
             return phase2_group(parts, row)
         if parts[0] == "renders":
             return "Generated designs", "Studio V2 · 120-design catalogue" if row.get("track") == "catalogue" else "Studio V2 · whole room", row.get("theme") or row.get("family") or "Studio render archive"
@@ -184,7 +189,7 @@ def classify(root, parts, row):
     return ("Films" if row["media"] == "video" else "Generated designs"), root_info.get(root, root), parts[-2].replace("_", " ") if len(parts) > 1 else "Early models"
 
 
-def add(path, payload, source, pool, pending, *, root=None, parts=None, raw=False, archive=False):
+def add(path, payload, source, pool, pending, *, root=None, parts=None, archive=False):
     suffix = path.suffix.lower()
     is_existing = hashlib.sha256(payload).hexdigest() in assets
     digest, asset = asset_for(payload, suffix)
@@ -203,8 +208,8 @@ def add(path, payload, source, pool, pending, *, root=None, parts=None, raw=Fals
         sidecar = load_json(path.with_suffix(".json"))
         job = sidecar.get("job_id")
         attempt = sidecar.get("attempt")
-        if not job and "candidates" in parts:
-            job = path.parent.name
+        if "candidates" in parts:
+            job = parts[parts.index("candidates") + 1]
         if not job and "accepted" in parts:
             match = re.match(r"(.+?)_(?:attempt|accepted)(\d+)$", path.stem)
             job = match[1] if match else path.stem
@@ -250,17 +255,15 @@ def add(path, payload, source, pool, pending, *, root=None, parts=None, raw=Fals
         if "rejected_kept_for_reference" in parts:
             row["status"] = "Rejected"
         p = sidecar.get("prompt_file", sidecar.get("prompt_path"))
+        check = sidecar.get("self_check") or {}
+        faults = sidecar.get("faults") or (check.get("faults") if isinstance(check, dict) else None)
+        if faults:
+            row["attemptFaults"] = faults
         rev = re.search(r"rev(\d+)", str(p))
         if rev:
             row["revision"] = f"Prompt revision {rev[1]}"
         if sidecar.get("repair_of"):
             row["repair"] = str(sidecar["repair_of"])
-        for key in ("source_generated_image", "generator_filename", "generated_file", "source_path", "generated_png"):
-            value = sidecar.get(key)
-            if isinstance(value, str) and "exec-" in value:
-                raw_names.add(Path(value).name)
-                if Path(value).is_absolute() and Path(value).is_file():
-                    raw_files.add(Path(value))
         refs = [sidecar.get("base_image") or job_data.get("base_image") or job_data.get("geometry_input"), *list(sidecar.get("reference_images") or job_data.get("reference_images") or [])]
         if job_data.get("art_input"):
             refs.append(job_data["art_input"])
@@ -271,11 +274,7 @@ def add(path, payload, source, pool, pending, *, root=None, parts=None, raw=Fals
             refs.extend(x if isinstance(x, str) else x.get("path") for x in inp if isinstance(x, (str, dict)))
         row["refs"] = list(dict.fromkeys(rel_safe(v) for v in refs if isinstance(v, str)))
         row["detail"] = str(sidecar.get("view") or sidecar.get("purpose") or job_data.get("purpose") or job_data.get("view") or "")[:260]
-    if raw:
-        row.update(section="Generated designs", round="Chat · ImageGen originals", group="Recovered chat output")
-    elif root is None:
-        row.update(section="Reference material", round="Chat · attachments", group="Images shared in this chat")
-    elif archive:
+    if archive:
         row.update(section="Generated designs" if "render" in source.lower() else "Design boards", round="ZIP archives · additional saved files", group=path.parent.name)
     else:
         row["section"], row["round"], row["group"] = classify(root, parts, row)
@@ -295,9 +294,7 @@ def add(path, payload, source, pool, pending, *, root=None, parts=None, raw=Fals
 def abs_source(path):
     if path.is_relative_to(home):
         return path.relative_to(home).as_posix()
-    if "attachments" in path.parts:
-        return f"Chat attachments/{path.name}"
-    return f"ImageGen originals/{path.parent.name}/{path.name}"
+    raise ValueError("Source outside project roots")
 
 
 def source_url(value):
@@ -353,26 +350,6 @@ with ThreadPoolExecutor(max_workers=7) as pool:
                 continue
             add(path, path.read_bytes(), abs_source(path), pool, pending, root=root, parts=parts)
         print(f"Indexed {root}: {len(records)} visual entries so far", flush=True)
-    attachments = user_home / ".t3/userdata/attachments"
-    for path in sorted(attachments.glob("44ed3c13-77a0-41be-8842-a4816fbb732b-*")):
-        if path.is_file() and path.suffix.lower() in file_types:
-            add(path, path.read_bytes(), abs_source(path), pool, pending)
-    if args.raw and args.raw.exists():
-        for line in args.raw.read_text().splitlines():
-            path = Path(line)
-            if path.is_file() and path.suffix.lower() in image_types and path.is_relative_to(user_home / ".codex/generated_images"):
-                raw_files.add(path)
-    gen_dir = user_home / ".codex/generated_images"
-    for path in gen_dir.glob("*/*"):
-        if path.name in raw_names:
-            raw_files.add(path)
-    for path in sorted(raw_files):
-        payload = path.read_bytes()
-        old = by_crc.get((len(payload), zlib.crc32(payload)))
-        if old is None:
-            add(path, payload, abs_source(path), pool, pending, raw=True)
-        elif not any(r.get("source") == abs_source(path) for r in records):
-            old.setdefault("aliases", []).append(abs_source(path))
     for path in zip_paths:
         with zipfile.ZipFile(path) as z:
             members = {}
@@ -442,15 +419,34 @@ for record in records:
     for key in ("bytes", "sha256"):
         del record[key]
 
+items = records + link_records
+cards = build_cards(items, studio)
 catalogue = {
-    "records": records + link_records,
+    "records": items,
     "archives": archives,
+    "cards": cards,
+    "counts": {key: summary(cards, items, field) for key, field in (("total",None),("round","tab"),("area","area"))},
+    "coverage": source_coverage(home, root_info, by_relative, image_types | {".svg"}),
     "stats": {"visualEntries": len(records), "uniqueMedia": len(assets), "referenceEntries": len(link_records), "zipCount": len(archives)},
 }
 assert all((output / x["url"]).is_file() for x in assets.values())
 assert all(not x["thumb"] or (output / x["thumb"]).is_file() for x in assets.values())
 assert all(ref["url"] is None or (output / ref["url"]).is_file() for rec in records for ref in rec["refs"])
 assert all((output / url).is_file() for a in archives for url in a["members"].values())
+catalogue = public(catalogue)
 write_js("archive-data.js", catalogue)
 (output / "inventory.json").write_text(json.dumps(catalogue,ensure_ascii=False,indent=2) + "\n")
 print(json.dumps(catalogue["stats"]), flush=True)
+
+# Only remove generated, content-addressed exports absent from this publication.
+used = {name for asset in assets.values() for name in (asset["url"], asset["thumb"]) if name}
+for p in asset_dir.rglob("*"):
+    if p.is_file() and re.fullmatch(r"[0-9a-f]{24}\.\w+",p.name) and p.relative_to(output).as_posix() not in used:
+        p.unlink()
+
+# Version the data URL in both entry points so a shared link picks up new rounds.
+version = hashlib.sha256((output/"archive-data.js").read_bytes()).hexdigest()[:12]
+for name in ("index.html", "collections.html"):
+    page = output/name
+    if page.is_file():
+        page.write_text(re.sub(r'archive-data\.js(?:\?v=[\w-]+)?', "archive-data.js?v="+version, page.read_text()))
