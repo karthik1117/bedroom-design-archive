@@ -59,6 +59,8 @@ def source_coverage(home, roots, inventory, extensions):
                     excluded["Python environment graphics"] += 1
                 elif "Blender.app" in rel.parts:
                     excluded["Blender application resources (" + ext + ")"] += 1
+                elif p.is_symlink():
+                    excluded["Links to files kept outside the project"] += 1
                 else:
                     raise ValueError(f"Unindexed source image: {rel}")
     return {"included": dict(counts), "excluded": dict(excluded)}
@@ -79,10 +81,17 @@ def number(value):
     return int(m[1]) if m else None
 
 
+def review_order(path):
+    later = re.fullmatch(r"(R15-.+?)(?:-repair(\d+))?", path.stem)
+    if later:
+        return (2, later[1], int(later[2] or 0))
+    return ("recheck" in path.name, path.name, 0)
+
+
 def reviews(studio):
     result = defaultdict(dict)
     for folder in (studio/"reviews", studio/"phase2/reviews"):
-        for f in sorted(folder.glob("*.json"), key=lambda p: ("recheck" in p.name, p.name)):
+        for f in sorted(folder.glob("*.json"), key=review_order):
             data = read(f)
             if not isinstance(data, dict):
                 continue
@@ -172,6 +181,13 @@ def reviews(studio):
                         dusk=row.get("dusk")
                         if isinstance(dusk,dict) and number(dusk.get("attempt")):
                             entry(row.get("id"),dusk,number(dusk.get("attempt")),dusk.get("total_100",dusk.get("score")),parent=row)
+                        if str(row.get("id") or "").startswith("R15-"):
+                            views=dict(row.get("views") or {})
+                            views.update({k:row[k] for k in ("dusk_L2","day","wide_dusk","close_dusk_L1","close_dusk_L2") if isinstance(row.get(k),dict)})
+                            for name,view in views.items():
+                                if isinstance(view,dict) and number(view.get("attempt")):
+                                    entry(row["id"],view,number(view.get("attempt")),view.get("total_100"),scope="View · "+name.replace("_"," "),parent=row)
+                            entry(row["id"],row,None,row.get("total_100"),scope="Whole design, all views")
                 concepts={}
             for key,row in {**data, **concepts, **data.get("themes",{})}.items():
                 if re.fullmatch(r"R\d+-[\w-]+",key):
@@ -239,6 +255,8 @@ def feedback(job,source):
     if job=="R7-ROOM-F-day":return "Changes requested","sitting bay window the cupboard will intercept or will make issues on sitting area"
     if job in {"R8-WARD-06","R8-WARD-07"}:return "Durability concern","my brother telling this multi color and gold beeding or beeding which is coming --> he's telling the finishing is not coming correctly"
     if job=="R8-WARD-09":return "Owner rejected","these are not looking good or attractive instead of this the plain one even look better"
+    if job=="R14-TV-22": return "Owner rejected","this is very very simple and i don't like this at all, 0 out of 100 mark"
+    if re.fullmatch(r"R14-TV-(3[5-9]|40)",job): return "Owner rejected","0 for this as well"
     if job=="R12-TV-05": return "Owner rejected", "this is overshadowing or not neccessary for bedrooms i guess, too many things already"
     if job in {"R12-WARD-13","R12-WARD-14","R12-WARD-08"}: return "More options requested","need more options and desighns themes and color ideas , multiple combitionations, plain ones, etc"
     if job=="R8-TV-09": return "Owner liked with changes","like this mixed we can go but the problem is the tv unit is not well center area looking not proper and we can even imrpove this 1000X better"
@@ -320,6 +338,14 @@ def build_cards(records, studio):
         source=candidate["source"];job=candidate.get("job","");design=isinstance(key,str)
         directory=studio.parent/Path(source).parent if "/candidates/" in source else None
         meta=read(directory/"meta.json") if directory else {}
+        latest=job.startswith("R15-")
+        if directory and latest:
+            repairs=sorted(directory.glob("meta_repair[0-9]*.json"),key=lambda p:int(re.search(r"(\d+)$",p.stem)[1]))
+            for repair in repairs[-1:]:
+                extra=read(repair)
+                chosen=extra.get("best")
+                if isinstance(chosen,dict) and all((directory/str(v)).is_file() for v in chosen.values()):
+                    meta={**meta,"best":chosen,**({"summary":extra["summary"]} if extra.get("summary") else {})}
         path=directory/"concept.md" if directory else None
         notes=path.read_text(errors="replace") if path and path.is_file() else ""
         heading=next((line.lstrip("# ").strip() for line in notes.splitlines() if line.startswith("#")),"")
@@ -341,6 +367,14 @@ def build_cards(records, studio):
         best_score,hero,assessment=choices[0] if choices else (-1,None,None)
         selected=meta.get("best") or {}
         hero=next((i for i in indices if isinstance(selected,dict) and Path(records[i]["source"]).name==selected.get("day")),hero)
+        if latest and isinstance(selected,dict):
+            for view in ("wide_dusk_L2","close_dusk_L2","dusk_L2"):
+                cover=next((i for i in indices if selected.get(view) and Path(records[i]["source"]).name==selected[view] and Path(records[i]["source"]).parent.name==job),None)
+                if cover is not None:
+                    hero=cover
+                    break
+            if concept_review and "score" in concept_review:
+                assessment=concept_review
         if hero is None:
             hero=next((i for i in indices if records[i].get("attempt") is not None and records[i].get("assessment")),indices[0])
         tab=round_tab(job,source,candidate["round"])

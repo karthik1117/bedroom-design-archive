@@ -111,7 +111,8 @@ def convert(digest, asset, payload, suffix):
                 image.info.clear()
                 if needs_full:
                     staged = dest.with_suffix(".partial")
-                    image.save(staged, "WEBP", quality=75, method=1)
+                    # The slowest encoder setting gives about a quarter less weight at the same quality.
+                    image.save(staged, "WEBP", quality=75, method=6)
                     staged.replace(dest)
                 if not preview.exists():
                     image.thumbnail((440, 380), Image.Resampling.LANCZOS)
