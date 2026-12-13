@@ -164,7 +164,16 @@ def reviews(studio):
                 job=f.stem.split("-attempt-")[0]
                 parse(job,data,forced=number(f.stem))
                 continue
-            for key,row in {**data, **data.get("concepts",{}), **data.get("themes",{})}.items():
+            concepts=data.get("concepts",{})
+            if isinstance(concepts,list):
+                for row in concepts:
+                    if isinstance(row,dict):
+                        parse(row.get("id"),row)
+                        dusk=row.get("dusk")
+                        if isinstance(dusk,dict) and number(dusk.get("attempt")):
+                            entry(row.get("id"),dusk,number(dusk.get("attempt")),dusk.get("total_100",dusk.get("score")),parent=row)
+                concepts={}
+            for key,row in {**data, **concepts, **data.get("themes",{})}.items():
                 if re.fullmatch(r"R\d+-[\w-]+",key):
                     refs=data.get("images_reviewed",{})
                     room_attempt=None
